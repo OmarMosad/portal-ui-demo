@@ -83,10 +83,14 @@
   --skel-fill:#e0e1e6;
 }
 
-html{ scrollbar-width:thin; }
+html{ scrollbar-width:thin; scrollbar-gutter:stable; }
 *, *::before, *::after{ box-sizing:border-box; }
 html, body{ overflow-x:hidden; overflow-x:clip; max-width:100%; }
 img, svg{ max-width:100%; }
+/* icon guard (owner catch): EVERY icon inside a button/link gets a sane
+   default size — specific rules below override it where a design size
+   differs. An unconstrained <svg> in a flex row balloons to fill it. */
+button svg, a svg{ width:20px; height:20px; flex:0 0 auto; }
 body{
   margin:0; background:var(--background); color:var(--foreground);
   font-family:"SFProText",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Tahoma,sans-serif;
@@ -132,7 +136,7 @@ h1,h2,h3,p{ margin:0; }
 /* ---------- promo banner (inventory §3) ---------- */
 .banner{
   position:relative; overflow:hidden; border-radius:24px; margin-top:8px;
-  aspect-ratio:508/136; min-height:104px; cursor:pointer;
+  height:142px; cursor:pointer;
   background:radial-gradient(120% 160% at 85% 0%, #246eaa 0%, #0b2340 62%);
   transition:transform .15s var(--ease-standard);
 }
@@ -148,9 +152,10 @@ h1,h2,h3,p{ margin:0; }
   background-image:radial-gradient(rgba(255,255,255,.5) 1.2px, transparent 1.3px);
   background-size:22px 22px;
 }
-.banner-content{ position:relative; height:100%; display:flex; flex-direction:column; justify-content:center; padding:0 20px; gap:7px; }
-.banner-title{ color:#fff; font-size:clamp(19px,4.6vw,27px); font-weight:800; line-height:1.2; }
-.banner-sub{ color:rgba(255,255,255,.75); font-size:13px; font-weight:600; }
+.banner-content{ position:relative; height:100%; display:flex; flex-direction:column; justify-content:center; padding:0 20px; padding-inline-end:108px; gap:7px; min-width:0; }
+.banner-text{ position:relative; height:100%; display:flex; flex-direction:column; justify-content:center; padding:0 20px; padding-inline-end:108px; gap:6px; min-width:0; }
+.banner-title{ color:#fff; font-size:clamp(18px,4.6vw,24px); font-weight:800; line-height:1.25; }
+.banner-sub{ color:rgba(255,255,255,.75); font-size:12.5px; font-weight:600; line-height:1.5; }
 .banner-pill{
   align-self:flex-start; color:#fff; font-size:13px; font-weight:700; padding:5px 12px; border-radius:999px;
   background:linear-gradient(173deg,#55a9ff,#1689ff); transform:rotate(-3deg);
@@ -158,23 +163,19 @@ h1,h2,h3,p{ margin:0; }
 }
 .banner-art{
   position:absolute; inset-inline-end:14px; top:50%; width:74px; height:74px;
-  transform:translateY(-50%) rotate(10deg); border-radius:22px;
+  transform:translateY(-50%) rotate(10deg); border-radius:22px; overflow:hidden;
   background:linear-gradient(150deg,#fac297,#f18305); opacity:.92;
   display:flex; align-items:center; justify-content:center; color:#fff;
   box-shadow:0 10px 24px rgba(0,0,0,.3);
 }
 .banner-art svg{ width:38px; height:38px; }
+.banner-art .p-photo{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.banner-art .p-emoji{ width:72%; height:72%; object-fit:contain; position:relative; z-index:1; }
 
 /* ---------- category tabs ---------- */
 .cat-tabs{
-  display:flex; gap:14px; margin-top:16px; padding-bottom:4px; padding-inline-end:30px; max-width:100%;
-  overflow-x:auto; overscroll-x-contain; scroll-snap-type:x mandatory;
-  -webkit-mask-image:linear-gradient(to right, #000 0, #000 calc(100% - 30px), transparent 100%);
-  mask-image:linear-gradient(to right, #000 0, #000 calc(100% - 30px), transparent 100%);
-}
-:root[dir="rtl"] .cat-tabs{
-  -webkit-mask-image:linear-gradient(to left, #000 0, #000 calc(100% - 30px), transparent 100%);
-  mask-image:linear-gradient(to left, #000 0, #000 calc(100% - 30px), transparent 100%);
+  display:flex; gap:14px; margin-top:16px; padding-bottom:4px; padding-inline-end:34px; max-width:100%;
+  overflow-x:auto; overscroll-x-contain; scroll-snap-type:x mandatory; scroll-padding-inline-end:34px;
 }
 .cat-tab{
   scroll-snap-align:start; flex:0 0 auto; border:none; background:transparent; cursor:pointer;
@@ -223,15 +224,21 @@ h1,h2,h3,p{ margin:0; }
 .has-badge{ position:relative; }
 
 .filter-row{
-  position:relative; z-index:11; display:flex; align-items:center; gap:8px; margin-top:10px;
-  overflow-x:auto; overscroll-x-contain; padding-bottom:2px; padding-inline-end:30px; max-width:100%;
-  -webkit-mask-image:linear-gradient(to right, #000 0, #000 calc(100% - 30px), transparent 100%);
-  mask-image:linear-gradient(to right, #000 0, #000 calc(100% - 30px), transparent 100%);
+  position:relative; z-index:11; display:flex; align-items:center; gap:8px;
+  overflow-x:auto; overscroll-x-contain; padding-bottom:2px; padding-inline-end:34px; max-width:100%;
+  scroll-padding-inline-end:34px;
 }
-:root[dir="rtl"] .filter-row{
-  -webkit-mask-image:linear-gradient(to left, #000 0, #000 calc(100% - 30px), transparent 100%);
-  mask-image:linear-gradient(to left, #000 0, #000 calc(100% - 30px), transparent 100%);
+/* Soft end fade for horizontal chip rows (owner catch, 2nd time): the fade is
+   an overlay on the NON-scrolling wrapper — a mask on the scroller itself
+   mis-anchors in RTL and hard-sliced the last chip. The gradient is solid at
+   the scroll-end edge and melts into the page background. */
+.fade-row{ position:relative; margin-top:10px; }
+.fade-row::after{
+  content:""; position:absolute; top:0; bottom:0; inset-inline-end:0; width:46px; z-index:12;
+  pointer-events:none;
+  background:linear-gradient(to right, var(--background) 18%, transparent);
 }
+:root[dir="ltr"] .fade-row::after{ background:linear-gradient(to left, var(--background) 18%, transparent); }
 .search-row{ max-width:100%; }
 .tool-btn{
   height:34px; min-width:50px; padding:2px 12px; border:none; cursor:pointer; flex:0 0 auto;
@@ -280,15 +287,20 @@ h1,h2,h3,p{ margin:0; }
   padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; color:#fff;
   background:linear-gradient(110deg,#ad70eb,#9359d8); box-shadow:inset 0 1px rgba(255,255,255,.15);
 }
-.card-text{ margin-bottom:auto; padding-inline:4px; }
+.card-text{ margin-bottom:auto; padding-inline:4px; min-width:0; }
+.card{ min-width:0; }
+.grid > *{ min-width:0; }
 .card-name{
   font-size:17px; line-height:22px; font-weight:600;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  overflow-wrap:break-word;
 }
 .card-sub{
   margin-top:2px; font-size:13px; line-height:18px; font-weight:600; color:var(--secondary-foreground);
   display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden;
 }
+.card-sub > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.card-sub > .dot{ min-width:4px; overflow:visible; }
 .dot{ width:4px; height:4px; border-radius:50%; background:currentColor; flex:0 0 auto; }
 .price-row{ display:flex; align-items:center; gap:4px; justify-content:space-between; padding-inline:2px; }
 .btn-price{
@@ -344,7 +356,7 @@ h1,h2,h3,p{ margin:0; }
 @keyframes skelPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.5; } }
 .skel-art{ width:100%; aspect-ratio:1/1; border-radius:26px; }
 .skel-line{ border-radius:6px; }
-.skel-banner{ height:104px; border-radius:24px; margin-top:8px; }
+.skel-banner{ height:142px; border-radius:24px; margin-top:8px; }
 .skel-tabs{ display:flex; gap:14px; margin-top:16px; }
 .skel-tab{ width:58px; height:58px; border-radius:19px; }
 .skel-search{ height:48px; border-radius:999px; margin-top:14px; }
@@ -486,7 +498,7 @@ h1,h2,h3,p{ margin:0; }
 .sheet-overlay.open{ opacity:1; }
 .sheet-wrap{ position:fixed; inset-inline:0; bottom:0; z-index:101; display:flex; justify-content:center; pointer-events:none; }
 .sheet-panel{
-  pointer-events:auto; width:100%; max-width:512px; max-height:80vh; overflow-y:auto; overscroll-behavior:contain;
+  pointer-events:auto; width:100%; max-width:512px; max-height:80vh; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
   display:flex; flex-direction:column; gap:20px; box-sizing:border-box;
   padding:0 16px calc(var(--safe-bottom) + 20px);
   border-radius:24px 24px 0 0; background:var(--sheet-bg); position:relative;
@@ -516,7 +528,8 @@ h1,h2,h3,p{ margin:0; }
 .sheet-head{ padding-top:2px; }
 .sheet-title{ font-size:24px; line-height:32px; font-weight:700; padding-inline-end:34px; }
 .sheet-sub{ font-size:14px; color:var(--muted-foreground); margin-top:3px; font-weight:500; }
-.sheet-body{ display:flex; flex-direction:column; gap:20px; }
+.sheet-body{ display:flex; flex-direction:column; gap:20px; min-width:0; }
+.sheet-body > *{ min-width:0; }
 .sheet-footer{ display:flex; flex-direction:column; gap:10px; }
 .btn-lg{
   width:100%; border:none; cursor:pointer; border-radius:999px; padding:14px 8px;
@@ -525,6 +538,7 @@ h1,h2,h3,p{ margin:0; }
   box-shadow:var(--glass-shadow); transition:background-color .2s, opacity .2s, transform .15s var(--ease-standard);
 }
 .btn-lg:active{ transform:scale(.98); }
+.btn-lg svg{ width:20px; height:20px; }
 .btn-lg.primary{ background:var(--primary); color:var(--primary-foreground); }
 .btn-lg.primary:hover{ background:color-mix(in srgb, var(--primary) 90%, transparent); }
 .btn-lg.muted{ background:var(--muted); color:var(--foreground); }
@@ -565,6 +579,7 @@ h1,h2,h3,p{ margin:0; }
 
 /* filter sheet pieces (§1.2/§1.4) */
 .acc-group{ background:var(--secondary); border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+.acc-group > *{ min-width:0; }
 .acc-head{ display:flex; align-items:center; gap:10px; }
 .acc-tile{
   width:30px; height:30px; flex:0 0 auto; border-radius:12px;
@@ -580,9 +595,10 @@ h1,h2,h3,p{ margin:0; }
 }
 .fchip:active{ transform:scale(.95); }
 .fchip.selected{ background:var(--primary); color:var(--primary-foreground); }
-.price-inputs{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.price-inputs label{ font-size:12px; font-weight:600; color:var(--muted-foreground); display:flex; flex-direction:column; gap:6px; }
+.price-inputs{ display:grid; grid-template-columns:1fr 1fr; gap:12px; min-width:0; }
+.price-inputs label{ font-size:12px; font-weight:600; color:var(--muted-foreground); display:flex; flex-direction:column; gap:6px; min-width:0; }
 .price-inputs input{
+  width:100%; min-width:0; box-sizing:border-box;
   height:46px; border:none; outline:none; border-radius:14px; padding-inline:14px;
   background:var(--input); color:var(--foreground); font-size:16px; font-family:inherit; font-variant-numeric:tabular-nums;
 }
@@ -836,6 +852,10 @@ h1,h2,h3,p{ margin:0; }
   position:relative; z-index:20;
 }
 .site-head .app-header{ padding:0; max-width:none; margin:0; }
+/* owner ruling: header + bottom-nav arrangement is FIXED in every language —
+   language switching changes texts only, never the layout direction. */
+.site-head .app-header{ direction:rtl; }
+.tabbar-row{ direction:rtl; }
 .head-actions{ display:flex; align-items:center; gap:8px; }
 .bal-pill{
   display:flex; align-items:center; gap:7px; height:44px; padding-inline:14px; border-radius:999px;
@@ -867,7 +887,7 @@ h1,h2,h3,p{ margin:0; }
 
 /* live products ticker — moving pills inside the glass header */
 .ticker{
-  margin-top:11px; overflow:hidden; max-width:100%;
+  margin-top:5px; padding:6px 2px; overflow:hidden; max-width:100%;
   -webkit-mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
   mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
 }
@@ -877,7 +897,7 @@ h1,h2,h3,p{ margin:0; }
 :root[dir="ltr"] .ticker-track{ animation-name:tickerMoveL; }
 @keyframes tickerMoveL{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
 .ticker-pill{
-  display:flex; align-items:center; gap:8px; padding:6px 13px 6px 9px; border-radius:999px; flex:0 0 auto;
+  display:flex; align-items:center; gap:8px; height:36px; padding:0 13px 0 9px; border-radius:999px; flex:0 0 auto;
   background:color-mix(in srgb, var(--foreground) 7%, transparent);
   box-shadow:var(--glass-shadow); white-space:nowrap; cursor:pointer; border:none; color:var(--foreground);
   font-family:inherit;
@@ -888,18 +908,18 @@ h1,h2,h3,p{ margin:0; }
 .ticker-label{ display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:var(--muted-foreground); margin-top:10px; }
 .ticker-dot{ width:7px; height:7px; border-radius:50%; background:var(--accent); animation:skelPulse 1.6s ease-in-out infinite; }
 
-/* ---------- preloader ---------- */
+/* ---------- preloader (real splash: bg #0b1220 + running-panda scene) ---------- */
 #preloader{
-  position:fixed; inset:0; z-index:200; background:var(--background);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  position:fixed; inset:0; z-index:200; background:#0b1220;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
   transition:opacity .45s var(--ease-standard);
 }
 #preloader.done{ opacity:0; pointer-events:none; }
-#preloader .logo-mark{ width:72px; height:72px; border-radius:22px; font-size:34px; }
-.pre-title{ font-size:20px; font-weight:800; }
-.pre-bar{ width:min(240px, 70vw); height:8px; border-radius:999px; background:var(--muted); overflow:hidden; }
+#preloadAnim{ width:min(320px, 80vw); aspect-ratio:1/1; }
+#preloadAnim canvas, #preloadAnim svg{ width:100% !important; height:100% !important; display:block; }
+.pre-bar{ width:min(240px, 70vw); height:8px; border-radius:999px; background:rgba(255,255,255,.14); overflow:hidden; }
 .pre-fill{ height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#1689ff,#35aff1); transition:width .18s linear; }
-.pre-pct{ font-size:13px; font-weight:700; color:var(--muted-foreground); }
+.pre-pct{ font-size:13px; font-weight:700; color:rgba(255,255,255,.65); }
 #preRetry{ display:none; }
 
 /* ---------- offline pill ---------- */
@@ -940,7 +960,6 @@ h1,h2,h3,p{ margin:0; }
   filter:drop-shadow(0 10px 20px rgba(0,0,0,.30));
 }
 .card-art .p-photo{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.card-art .p-photo + .p-emoji{ width:44%; height:44%; }
 .card.is-out .card-art .p-emoji, .card.is-out .card-art .p-photo{ filter:grayscale(1) brightness(.72); }
 .card.is-out .card-art{ filter:saturate(.35) brightness(.85); }
 .card.is-out .card-name{ color:var(--muted-foreground); }
@@ -1167,13 +1186,12 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
 .logo{ min-width:0; }
 .logo-name{ white-space:nowrap; }
 @media (max-width:600px){
-  .logo-sub{ display:none; }
   .head-actions{ gap:6px; }
-  #hdrOrders{ display:none; }
   .bal-pill{ height:40px; padding-inline:11px; font-size:14px; }
   .site-head{ padding:10px 12px; }
 }
 .row-thumb{ overflow:hidden; }
+.row-thumb svg{ width:24px; height:24px; }
 .row-thumb img{ width:74%; height:74%; object-fit:contain; }
 .row-thumb:has(.p-photo) img.p-photo{ width:100%; height:100%; object-fit:cover; }
 .txn-ic{ overflow:hidden; }
@@ -1193,10 +1211,10 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
 </head>
 <body>
 
-<!-- preloader (panda preload screen §1) -->
+<!-- preloader — the store's REAL splash: the running-panda Lottie scene
+     (panda-preload-omar.json from the live site), bar + % kept -->
 <div id="preloader" role="status" aria-label="جاري التحميل">
-  <div class="logo-mark">P</div>
-  <div class="pre-title">Panda Store</div>
+  <div id="preloadAnim" aria-hidden="true"></div>
   <div class="pre-bar"><div class="pre-fill" id="preFill"></div></div>
   <div class="pre-pct num" id="prePct">0%</div>
   <button class="ub-btn ghost" id="preRetry">إعادة المحاولة</button>
@@ -1216,29 +1234,20 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
 
 <div class="site-head" id="siteHead">
   <header class="app-header">
-    <div class="logo">
-      <div class="logo-mark">P</div>
-      <div>
-        <div class="logo-name">Panda Store</div>
-        <div class="logo-sub" data-i18n="logoSub">متجر باندا — منتجات رقمية فورية</div>
-      </div>
+    <div class="head-actions">
+      <button class="glass-round icon-btn has-badge" id="hdrCart" aria-label="سلة الشراء">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.7 8.5a2 2 0 0 1-2 1.5H8.6a2 2 0 0 1-2-1.6L4 3H2"/><circle cx="9" cy="21" r="1.6"/><circle cx="17" cy="21" r="1.6"/></svg>
+        <span class="count-badge" id="hdrCartBadge" hidden>0</span>
+      </button>
+      <button class="glass-round" id="themeToggle" aria-label="تبديل المظهر">
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
     </div>
     <div class="head-actions">
       <button class="bal-pill" id="hdrBalance" data-nav-go="balance">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
         <span class="num" id="hdrBalVal">$25.00</span>
-      </button>
-      <button class="glass-round icon-btn" id="hdrOrders" data-nav-go="orders" aria-label="طلباتي">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>
-      </button>
-      <button class="glass-round icon-btn has-badge" id="hdrCart" aria-label="سلة الشراء">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.7 8.5a2 2 0 0 1-2 1.5H8.6a2 2 0 0 1-2-1.6L4 3H2"/><circle cx="9" cy="21" r="1.6"/><circle cx="17" cy="21" r="1.6"/></svg>
-        <span class="count-badge" id="hdrCartBadge" hidden>0</span>
-      </button>
-      <button class="hdr-login" id="hdrLogin" hidden data-i18n="login">تسجيل الدخول</button>
-      <button class="glass-round" id="themeToggle" aria-label="تبديل المظهر">
-        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
       <div style="position:relative">
         <button class="glass-round hdr-avatar" id="hdrAvatar" aria-label="حسابي">
@@ -1257,11 +1266,6 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
   <!-- skeleton state: 1:1 replica of the layout (§10) -->
   <div class="page" id="homeSkeleton" aria-hidden="true">
     <div class="skel-fill skel-banner"></div>
-    <div class="skel-tabs">
-      <div class="skel-fill skel-tab"></div><div class="skel-fill skel-tab"></div>
-      <div class="skel-fill skel-tab"></div><div class="skel-fill skel-tab"></div>
-      <div class="skel-fill skel-tab"></div><div class="skel-fill skel-tab"></div>
-    </div>
     <div class="skel-fill skel-search"></div>
     <div class="skel-filterrow">
       <div class="skel-fill skel-chip"></div><div class="skel-fill skel-chip"></div><div class="skel-fill skel-chip"></div>
@@ -1287,9 +1291,6 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
     </section>
     <div class="banner-dots" id="bannerDots"></div>
 
-    <!-- category tabs -->
-    <nav class="cat-tabs scrollbar-hide" id="catTabs"></nav>
-
     <!-- sticky toolbar -->
     <div class="toolbar">
       <div class="search-row">
@@ -1302,7 +1303,7 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
           <span class="count-badge">2</span>
         </button>
       </div>
-      <div class="filter-row scrollbar-hide">
+      <div class="fade-row"><div class="filter-row scrollbar-hide">
         <button class="tool-btn has-badge" id="filterBtn" aria-label="الفلاتر">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></svg>
           <span class="count-badge" id="filterBadge" hidden>0</span>
@@ -1319,7 +1320,7 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
         </button>
         <button class="chip" id="availChip">المتوفر فقط</button>
         <button class="chip" id="sortChip">الأحدث أولًا</button>
-      </div>
+      </div></div>
     </div>
 
     <!-- category listing header (§2) -->
@@ -1926,17 +1927,17 @@ function visibleProducts(){
   return list;
 }
 
-/* Product art (owner ruling): the product's OWN premium emoji, large, on its
-   coloured backdrop — rendered from the store's emoji CDN. Products without a
-   premium emoji fall back to their real store image. Never letter monograms. */
+/* Product art (owner ruling, corrected): a product WITH an image shows the
+   image ONLY — no emoji overlaid, no emoji layer around it. The coloured
+   backdrop + premium emoji appears ONLY for a product with NO image. */
 function artHTML(p, cls){
-  const photo = p.img ? `<img class="p-photo" src="${p.img}" alt="" loading="lazy" onerror="this.remove()">` : "";
-  const emoji = p.emoji ? `<img class="p-emoji" src="${EMOJI_CDN}${p.emoji}.webp" alt="" loading="lazy" onerror="this.remove()">` : "";
-  return photo + emoji;
+  if (p.img) return `<img class="p-photo" src="${p.img}" alt="" loading="lazy" onerror="this.remove()">`;
+  if (p.emoji) return `<img class="p-emoji" src="${EMOJI_CDN}${p.emoji}.webp" alt="" loading="lazy" onerror="this.remove()">`;
+  return "";
 }
 function artThumb(p){
-  if (p.emoji) return `<img src="${EMOJI_CDN}${p.emoji}.webp" alt="" loading="lazy" onerror="this.remove()">`;
   if (p.img) return `<img src="${p.img}" alt="" loading="lazy" onerror="this.remove()">`;
+  if (p.emoji) return `<img src="${EMOJI_CDN}${p.emoji}.webp" alt="" loading="lazy" onerror="this.remove()">`;
   return "";
 }
 
@@ -2007,11 +2008,8 @@ function renderTicker(){
 
 /* category tabs */
 function renderCats(){
-  $("#catTabs").innerHTML = CATS.map(c =>
-    `<button class="cat-tab ${state.cat===c.id ? "is-active":""}" data-cat="${c.id}">
-       <span class="cat-tile">${svgWrap(c.icon)}</span>
-       <span class="cat-name">${c.name}</span>
-     </button>`).join("");
+  /* category tiles block removed from home (owner ruling) — categories live
+     inside the «الفئة» filter; renderCats now only drives the listing header. */
   const head = $("#catHead");
   if (head){
     const c = CATS.find(x => x.id === state.cat);
@@ -2093,7 +2091,13 @@ function openSheet({ title, sub="", bodyHTML, footerHTML="" }){
         ${footerHTML ? `<div class="sheet-footer">${footerHTML}</div>` : ""}
       </div>
     </div>`;
+  /* scroll lock WITHOUT layout jump: scrollbar-gutter:stable covers modern
+     browsers; if the viewport still widens when the scrollbar goes away,
+     compensate with body padding so the page never shifts sideways. */
+  const cwBefore = document.documentElement.clientWidth;
   document.body.style.overflow = "hidden";
+  const cwAfter = document.documentElement.clientWidth;
+  if (cwAfter > cwBefore) document.body.style.paddingInlineEnd = (cwAfter - cwBefore) + "px";
   const overlay = $(".sheet-overlay", root), panel = $(".sheet-panel", root);
   requestAnimationFrame(()=> requestAnimationFrame(()=> { overlay.classList.add("open"); panel.classList.add("open"); }));
   overlay.addEventListener("click", ()=> closeSheet());
@@ -2117,7 +2121,7 @@ function openSheet({ title, sub="", bodyHTML, footerHTML="" }){
   };
   zone.addEventListener("pointerup", endDrag);
   zone.addEventListener("pointercancel", endDrag);
-  sheetCleanup = () => { root.innerHTML = ""; document.body.style.overflow = ""; };
+  sheetCleanup = () => { root.innerHTML = ""; document.body.style.overflow = ""; document.body.style.paddingInlineEnd = ""; };
 }
 function closeSheet(immediate=false){
   const root = $("#sheetRoot");
@@ -2611,14 +2615,15 @@ $("#themeToggle").addEventListener("click", () => {
 $("#bellBtn").addEventListener("click", () => openNotifSheet());
 /* offers rotation (§2 promo slider — 3 offers with dots) */
 const OFFERS = [
-  { pill:"حتى −44%", title:"خصومات الأسبوع على الاشتراكات", sub:"ChatGPT Plus بقى بـ $5.00 بدل $9.00 — ولفترة محدودة", cat:"subs" },
-  { pill:"جديد", title:"وصلت أدوات الذكاء الاصطناعي", sub:"Claude API وDeepSeek وElevenLabs — رصيد ومفاتيح فورية", cat:"ai" },
-  { pill:"الأكثر مبيعًا", title:"Canva Pro سنتين بـ $1.00 بس", sub:"تفعيل على إيميلك الشخصي — من أكتر منتجاتنا مبيعًا", cat:"subs" },
+  { pill:"حتى −44%", title:"خصومات الأسبوع على الاشتراكات", sub:"ChatGPT Plus بقى بـ $5.00 بدل $9.00 — ولفترة محدودة", cat:"subs", pid:23 },
+  { pill:"جديد", title:"وصلت أدوات الذكاء الاصطناعي", sub:"Claude API وDeepSeek وElevenLabs — رصيد ومفاتيح فورية", cat:"ai", pid:24 },
+  { pill:"الأكثر مبيعًا", title:"Canva Pro سنتين بـ $1.00 بس", sub:"تفعيل على إيميلك الشخصي — من أكتر منتجاتنا مبيعًا", cat:"subs", pid:41 },
 ];
 let offerIdx = 0, offerTimer = null;
 function renderOffer(i){
   offerIdx = i;
   const o = OFFERS[i];
+  const sp = PRODUCTS.find(x => x.id === o.pid);
   $("#promoBanner").innerHTML = `
     <div class="banner-glow"></div><div class="banner-pattern"></div>
     <div class="banner-text">
@@ -2626,9 +2631,7 @@ function renderOffer(i){
       <h2 class="banner-title">${o.title}</h2>
       <p class="banner-sub">${o.sub}</p>
     </div>
-    <div class="banner-art">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.2L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.6-.8z"/></svg>
-    </div>`;
+    <div class="banner-art" ${sp ? `style="background:${sp.grad}"` : ""}>${sp ? artHTML(sp) : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.2L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.6-.8z"/></svg>`}</div>`;
   $("#bannerDots").innerHTML = OFFERS.map((_, j) => `<button class="${j===i ? "on":""}" data-offer="${j}" aria-label="عرض ${j+1}"></button>`).join("");
   $$("#bannerDots [data-offer]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); renderOffer(+b.dataset.offer); restartOffers(); }));
 }
@@ -2641,12 +2644,6 @@ let searchTimer;
 $("#searchInput").addEventListener("input", e => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => { state.query = e.target.value.trim().toLowerCase(); renderCatalog(); }, 250);
-});
-$("#catTabs").addEventListener("click", e => {
-  const b = e.target.closest("[data-cat]"); if (!b) return;
-  const cat = CATS.find(c => c.id === b.dataset.cat);
-  if (cat && cat.section === "smm"){ openSection("smm"); return; }
-  state.cat = b.dataset.cat; renderCats(); renderCatalog();
 });
 $("#filterBtn").addEventListener("click", () => openFilterSheet());
 $("#sortBtn").addEventListener("click", () => openSortSheet());
@@ -3848,33 +3845,61 @@ function renderSMM(){
   if (pk) pk.addEventListener("click", () => openSMMPickerSheet());
 }
 function openSMMPickerSheet(){
-  let q = "";
+  /* platform-first (owner ruling): step 1 pick the platform, step 2 pick from
+     THAT platform's services only — never one flat mixed list. */
+  let step = "platforms", plat = null, q = "";
+  const total = SMM_PLATFORMS.reduce((n, p) => n + (SMM_SERVICES[p.id] || []).length, 0);
   const draw = () => {
-    const all = SMM_PLATFORMS.flatMap(p => (SMM_SERVICES[p.id] || []).map(s => ({ p, s })));
-    const list = all.filter(x => !q || x.s.name.includes(q) || x.p.name.includes(q));
-    $("#smmPickList").innerHTML = list.length ? list.map((x, i) => `
-      <button class="svc-card" data-pick="${x.p.id}|${(SMM_SERVICES[x.p.id] || []).indexOf(x.s)}">
-        <span class="st-ic" style="width:40px; height:40px; border-radius:12px; background:var(--secondary); display:flex; align-items:center; justify-content:center"><span style="width:21px; height:21px; display:block">${BRANDS[x.p.id] || ""}</span></span>
-        <span class="svc-text"><span class="svc-name">${x.s.name}</span><span class="svc-sub" style="display:block">${x.p.name} · ${x.s.sub}</span></span>
-        <span class="svc-rate"><span class="r-v num">${money(x.s.rate)}</span><span class="r-k" style="display:block">لكل 1000</span></span>
-      </button>`).join("") : `<div class="empty-note">لا توجد خدمات مطابقة</div>`;
-    $$("#smmPickList [data-pick]").forEach(b => b.addEventListener("click", () => {
-      const [pid, idx] = b.dataset.pick.split("|");
-      state.smm = pid; renderSMM();
-      openSMMOrderSheet(SMM_PLATFORMS.find(p => p.id === pid), SMM_SERVICES[pid][+idx]);
+    const host = $("#smmPickBody"); if (!host) return;
+    if (step === "platforms"){
+      const plats = SMM_PLATFORMS.filter(p => !q || p.name.includes(q) || (SMM_SERVICES[p.id] || []).some(s => s.name.includes(q)));
+      host.innerHTML = plats.length ? `<div class="smm-grid" style="margin-top:2px">${plats.map(p => `
+        <button class="smm-tile" data-plat="${p.id}">
+          <span class="st-ic">${BRANDS[p.id] || ""}</span>
+          <span class="st-name">${p.name}</span>
+          <span class="opt-sub">${(SMM_SERVICES[p.id] || []).length} خدمة</span>
+        </button>`).join("")}</div>` : `<div class="empty-note">لا توجد منصات مطابقة</div>`;
+      $$("#smmPickBody [data-plat]").forEach(b => b.addEventListener("click", () => {
+        plat = SMM_PLATFORMS.find(p => p.id === b.dataset.plat);
+        step = "services"; q = "";
+        const si = $("#smmPickSearch"); if (si){ si.value = ""; si.placeholder = `دور في خدمات ${plat.name}…`; }
+        draw();
+      }));
+      return;
+    }
+    const list = (SMM_SERVICES[plat.id] || []).filter(s => !q || s.name.includes(q));
+    host.innerHTML = `
+      <button class="listbox-btn" id="smmPickBack">
+        <span class="st-ic" style="width:44px; height:44px; border-radius:14px; background:var(--secondary); display:flex; align-items:center; justify-content:center"><span style="width:24px; height:24px; display:block">${BRANDS[plat.id] || ""}</span></span>
+        <span class="opt-text"><span class="opt-label">${plat.name}</span><span class="opt-sub">${(SMM_SERVICES[plat.id] || []).length} خدمة — الرجوع لقائمة المنصات</span></span>
+        <span class="lb-chev">${svgWrap('<path d="M6 9l6 6 6-6"/>')}</span>
+      </button>
+      <div class="svc-list" style="margin-top:12px">${list.length ? list.map(s => `
+        <button class="svc-card" data-pick="${(SMM_SERVICES[plat.id] || []).indexOf(s)}">
+          <span class="svc-text"><span class="svc-name">${s.name}</span><span class="svc-sub" style="display:block">${s.sub} · الحد الأدنى ${s.min}</span></span>
+          <span class="svc-rate"><span class="r-v num">${money(s.rate)}</span><span class="r-k" style="display:block">لكل 1000</span></span>
+        </button>`).join("") : `<div class="empty-note">لا توجد خدمات مطابقة في ${plat.name}</div>`}</div>`;
+    $("#smmPickBack").addEventListener("click", () => {
+      step = "platforms"; q = "";
+      const si = $("#smmPickSearch"); if (si){ si.value = ""; si.placeholder = "دور على منصة أو خدمة…"; }
+      draw();
+    });
+    $$("#smmPickBody [data-pick]").forEach(b => b.addEventListener("click", () => {
+      state.smm = plat.id; renderSMM();
+      openSMMOrderSheet(plat, SMM_SERVICES[plat.id][+b.dataset.pick]);
     }));
   };
   openSheet({
-    title: "كل الخدمات",
-    sub: `${SMM_PLATFORMS.reduce((n,p)=> n + (SMM_SERVICES[p.id] || []).length, 0)} خدمة على ${SMM_PLATFORMS.length} منصة`,
+    title: "اختر الخدمة",
+    sub: `${total} خدمة على ${SMM_PLATFORMS.length} منصة — اختر المنصة الأول وبعدها الخدمة`,
     bodyHTML: `
       <div class="search-row" style="margin-top:0">
         <div class="search-field">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-          <input type="search" id="smmPickSearch" placeholder="دور على خدمة…">
+          <input type="search" id="smmPickSearch" placeholder="دور على منصة أو خدمة…">
         </div>
       </div>
-      <div class="svc-list" id="smmPickList"></div>`,
+      <div id="smmPickBody"></div>`,
   });
   draw();
   $("#smmPickSearch").addEventListener("input", e => { q = e.target.value.trim(); draw(); });
@@ -4571,7 +4596,41 @@ function wireHeader(){
 }
 
 /* ---------------- preloader + offline (§1) ---------------- */
+/* The REAL splash animation: same loader shape as the live preload.js —
+   lottie-web player (the live site's own CDN fallback), the store's own
+   panda-preload-omar.json scene (shipped beside this file as
+   panda-preload.json), canvas renderer, DPR capped at 2, subframe off.
+   If the player or the scene fails, the shell still completes silently. */
+function startPreloadAnim(){
+  const target = $("#preloadAnim");
+  if (!target) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const start = () => {
+    fetch("panda-preload.json", { headers: { "Accept": "application/json" } })
+      .then(r => { if (!r.ok) throw new Error("preload HTTP " + r.status); return r.json(); })
+      .then(data => {
+        try {
+          const anim = window.lottie.loadAnimation({
+            container: target, renderer: "canvas", loop: true, autoplay: true,
+            animationData: data,
+            rendererSettings: { dpr: Math.min(window.devicePixelRatio || 1, 2) },
+          });
+          if (anim.setSubframe) anim.setSubframe(false);
+        } catch (e) {
+          try { window.lottie.loadAnimation({ container: target, renderer: "svg", loop: true, autoplay: true, animationData: data }); } catch (e2) {}
+        }
+      })
+      .catch(() => {});
+  };
+  if (window.lottie) { start(); return; }
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js";
+  s.onload = start;
+  s.onerror = () => {};
+  document.head.appendChild(s);
+}
 function runPreloader(){
+  startPreloadAnim();
   const fill = $("#preFill"), pct = $("#prePct"), box = $("#preloader");
   if (!box) return;
   let p = 0;
@@ -4601,6 +4660,25 @@ function geomReport(){
   const bar = $("#tabbar"), svc = $("#servicesBtn"), prof = $("#profileBtn");
   const svcR = svc.getBoundingClientRect(), barR = bar.getBoundingClientRect(), profR = prof.getBoundingClientRect();
   const chips = $(".filter-row"), cats = $(".cat-tabs");
+  /* sheet geometry: open the filter sheet, measure, close — the page must not
+     widen and the panel must sit flush/centered (owner's malformed-sheet catch). */
+  let sheetCheck = null;
+  try {
+    openFilterSheet();
+    const panel = $(".sheet-panel");
+    const pr = panel ? panel.getBoundingClientRect() : null;
+    const fMax = $("#fMax") ? $("#fMax").getBoundingClientRect() : null;
+    sheetCheck = {
+      docScrollWidthWithSheet: de.scrollWidth,
+      noShift: de.scrollWidth <= window.innerWidth + 1,
+      panel: pr ? { left: Math.round(pr.left), right: Math.round(window.innerWidth - pr.right), width: Math.round(pr.width) } : null,
+      priceInputInsidePanel: (pr && fMax) ? (fMax.right <= pr.right + 1 && fMax.left >= pr.left - 1) : null,
+    };
+    closeSheet(true);
+  } catch (e) { sheetCheck = { error: String(e) }; }
+  /* icon guard: the largest svg inside any .btn-lg must be ≤22px (giant-icon catch) */
+  let maxBtnIcon = 0;
+  $$(".btn-lg svg").forEach(s => { const r = s.getBoundingClientRect(); maxBtnIcon = Math.max(maxBtnIcon, Math.round(r.width)); });
   const cards = $$("#grid .card");
   const lastCard = cards[cards.length - 1];
   window.scrollTo(0, de.scrollHeight);
@@ -4614,6 +4692,9 @@ function geomReport(){
     servicesCircle: { w: svcR.width, h: svcR.height, topVsBarTop: Math.round(svcR.top - barR.top) },
     profileCircle: { w: profR.width, h: profR.height },
     filterRowScrollable: chips ? chips.scrollWidth > chips.clientWidth : null,
+    filterFadeOverlay: !!$(".fade-row"),
+    sheetCheck,
+    maxBtnLgIconPx: maxBtnIcon,
     catRowScrollable: cats ? cats.scrollWidth > cats.clientWidth : null,
     cardsRendered: cards.length,
     catalogTotal: visibleProducts().length,
