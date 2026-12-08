@@ -3041,14 +3041,13 @@ function handleMenu(key){
    (email, password, 8-digit backup code or the verification-off
    marker). Packages collect every unit's data before the order lands.
    ============================================================ */
-const PACKAGES = [
-  { id:"pkg_1", name:"باقة التفعيل والدعوات", sub:"ChatGPT Plus شهر + Canva Pro سنتين — على حساباتك", price:5.50,
-    grad:"linear-gradient(140deg,#10a37f,#7d2ae8)",
-    items:[{ pid:23, qty:1 }, { pid:41, qty:1 }] },
-  { id:"pkg_2", name:"باقة Canva العائلية", sub:"Canva Pro سنتين لإيميلين + حساب Canva Pro Admin", price:10.00,
-    grad:"linear-gradient(140deg,#00c4cc,#0f6fb8)",
-    items:[{ pid:41, qty:2 }, { pid:8, qty:1 }] },
-];
+/* PURGED (owner, 2026-12-08): the two demo packages that stood here
+   («باقة التفعيل والدعوات» + «باقة Canva العائلية») were invented — the
+   store's live /packages feed is EMPTY. Packages exist only when the
+   live feed carries them; while it is empty this stays empty, no
+   packages section renders, and no product sheet shows a package
+   upsell. */
+const PACKAGES = [];
 const ACT_OFF_MARKER = "التحقق موقوف";
 const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
 function pkgItemsTotal(pkg){ return pkg.items.reduce((s, it) => s + PRODUCTS.find(p => p.id === it.pid).price * it.qty, 0); }
@@ -3295,7 +3294,7 @@ function openPackagesSheet(){
     title: "الباقات",
     sub: "باقات بيانات وتفعيل بسعر أوفر — وباقات تيليجرام الجاهزة",
     bodyHTML: `
-      <div style="font-size:15px; font-weight:800; margin-bottom:2px">باقات البيانات والتفعيل</div>
+      ${PACKAGES.length ? `<div style="font-size:15px; font-weight:800; margin-bottom:2px">باقات البيانات والتفعيل</div>` : ""}
       ${PACKAGES.map(pkg => `
       <div class="cart-line">
         <div class="row-thumb" style="background:${pkg.grad}">${artThumb(PRODUCTS.find(x => x.id === pkg.items[0].pid))}</div>
@@ -3303,7 +3302,7 @@ function openPackagesSheet(){
         <div style="text-align:end"><div class="cart-line-price num">${money(pkg.price)}</div><div class="old-price num" style="font-size:12px">${money(pkgItemsTotal(pkg))}</div></div>
         <button class="btn-lg primary" style="width:auto; min-height:44px; padding-inline:16px" data-pkgwiz="${pkg.id}">اشترِ</button>
       </div>`).join("")}
-      <p class="hint">باقات البيانات دي فيها منتجات بتتسلم بدعوات على إيميلك أو بتتفعّل على حسابك — الشراء بيعديك على معالج إدخال بيانات لكل قطعة قبل التنفيذ.</p>
+      ${PACKAGES.length ? `<p class="hint">باقات البيانات دي فيها منتجات بتتسلم بدعوات على إيميلك أو بتتفعّل على حسابك — الشراء بيعديك على معالج إدخال بيانات لكل قطعة قبل التنفيذ.</p>` : ""}
       <div style="font-size:15px; font-weight:800; margin:16px 0 2px">باقات تيليجرام</div>
       ${packs.map(p => `
       <div class="cart-line">
