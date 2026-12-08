@@ -1274,6 +1274,16 @@ h1,h2,h3,p{ margin:0; }
 .smm-tile .st-name{ font-size:11px; font-weight:700; text-align:center; line-height:1.3; }
 .smm-tile.is-active{ color:var(--foreground); }
 .smm-tile.is-active .st-ic{ box-shadow:var(--glass-shadow), 0 0 0 2px var(--primary); }
+/* platform picker collapse toggle (owner: first two rows, then «عرض المزيد») */
+.smm-more-btn{
+  width:100%; margin-top:14px; padding:11px; border:none; cursor:pointer; border-radius:999px;
+  background:var(--secondary); color:var(--foreground); font-family:inherit; font-size:13px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:var(--glass-shadow);
+  transition:transform .15s var(--ease-standard);
+}
+.smm-more-btn:active{ transform:scale(.97); }
+.smm-more-btn svg{ width:14px; height:14px; transition:transform .25s var(--ease-standard); }
+.smm-more-btn.open svg{ transform:rotate(180deg); }
 .field select{
   height:50px; border:none; outline:none; border-radius:16px; padding-inline:15px; width:100%;
   background:var(--input); color:var(--foreground); font-size:16px; font-family:inherit; appearance:none;
@@ -4090,24 +4100,31 @@ function renderSMM(){
 function openSMMPickerSheet(){
   /* platform-first (owner ruling): step 1 pick the platform, step 2 pick from
      THAT platform's services only — never one flat mixed list. */
-  let step = "platforms", plat = null, q = "";
+  let step = "platforms", plat = null, q = "", expanded = false;
   const total = SMM_PLATFORMS.reduce((n, p) => n + (SMM_SERVICES[p.id] || []).length, 0);
   const draw = () => {
     const host = $("#smmPickBody"); if (!host) return;
     if (step === "platforms"){
       const plats = SMM_PLATFORMS.filter(p => !q || p.name.includes(q) || (SMM_SERVICES[p.id] || []).some(s => s.name.includes(q)));
-      host.innerHTML = plats.length ? `<div class="smm-grid" style="margin-top:2px">${plats.map(p => `
+      /* owner: the picker opens collapsed to the first two rows (6 tiles)
+         with an «عرض المزيد» toggle; while searching, every match shows —
+         the collapse state never hides a search result. */
+      const shown = (q || expanded) ? plats : plats.slice(0, 6);
+      host.innerHTML = plats.length ? `<div class="smm-grid" style="margin-top:2px">${shown.map(p => `
         <button class="smm-tile" data-plat="${p.id}">
           <span class="st-ic">${BRANDS[p.id] || ""}</span>
           <span class="st-name">${p.name}</span>
           <span class="opt-sub">${(SMM_SERVICES[p.id] || []).length} خدمة</span>
-        </button>`).join("")}</div>` : `<div class="empty-note">لا توجد منصات مطابقة</div>`;
+        </button>`).join("")}</div>${(!q && plats.length > 6) ? `
+        <button class="smm-more-btn ${expanded ? "open" : ""}" id="smmMoreBtn">${expanded ? "عرض أقل" : "عرض المزيد"} ${svgWrap('<path d="M6 9l6 6 6-6"/>')}</button>` : ""}` : `<div class="empty-note">لا توجد منصات مطابقة</div>`;
       $$("#smmPickBody [data-plat]").forEach(b => b.addEventListener("click", () => {
         plat = SMM_PLATFORMS.find(p => p.id === b.dataset.plat);
         step = "services"; q = "";
         const si = $("#smmPickSearch"); if (si){ si.value = ""; si.placeholder = `دور في خدمات ${plat.name}…`; }
         draw();
       }));
+      const mb = $("#smmMoreBtn");
+      if (mb) mb.addEventListener("click", () => { expanded = !expanded; draw(); });
       return;
     }
     const list = (SMM_SERVICES[plat.id] || []).filter(s => !q || s.name.includes(q));
