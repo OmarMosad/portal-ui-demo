@@ -4104,40 +4104,85 @@ $("#googleBtn").addEventListener("click", () => finishLogin("تم الدخول �
 
 /* ---------------- API portal (§19 — dashboard, keys, services, orders, webhooks, docs, playground) ---------------- */
 const API_TABS = [["dash","لوحة التحكم"],["keys","المفاتيح"],["services","الخدمات"],["orders","طلبات الـ API"],["webhooks","الويبهوك"],["docs","التوثيق"],["play","المحاكاة"]];
-const API_ENDPOINTS = [
-  ["GET", "/api/store/products", "كل المنتجات وأسعارها ومخزونها"],
-  ["GET", "/api/store/categories", "أقسام المتجر"],
-  ["POST", "/api/store/orders", "إنشاء طلب جديد من رصيدك"],
-  ["GET", "/api/store/orders/:id", "حالة طلب معين وبيانات تسليمه"],
-  ["GET", "/api/store/balance", "رصيد حسابك الحالي"],
-  ["POST", "/api/store/orders/:id/refill", "طلب إعادة تعبئة (للخدمات القابلة)"],
-  ["POST", "/api/store/orders/:id/cancel", "إلغاء طلب قيد التنفيذ"],
-  ["GET", "/api/store/services", "خدمات السوشيال ميديا وأسعارها"],
+const API_BASE = "https://api.pandastore.app/api/v1";
+/* The REAL developer-platform surface — identical to the live docs
+   (api.html / openapi.json in the preserved source): base /api/v1,
+   auth = Authorization: Bearer <psk_live_ key> or X-API-Key header. */
+const API_GROUPS = [
+  ["الصحة", [
+    ["GET", "/health", "فحص حالة الواجهة — النقطة الوحيدة من غير مصادقة"],
+  ]],
+  ["الحساب", [
+    ["GET", "/account", "بيانات حسابك: الحالة والاسم المعروض وتاريخ الإنشاء"],
+    ["GET", "/account/balance", "رصيدك المتاح الحالي بالدولار — الطلبات بتتخصم منه"],
+    ["GET", "/account/transactions", "حركات رصيدك: خصم وإضافة، مرقّمة الصفحات"],
+    ["GET", "/account/usage", "استهلاكك وعدد طلباتك خلال فترة (?from و ?to)"],
+  ]],
+  ["الكتالوج", [
+    ["GET", "/services", "الكتالوج الحي الموحّد: منتجات المتجر وSMM وخدمات تيليجرام — بالسعر والمخزون"],
+    ["GET", "/services/{service_id}", "تفاصيل خدمة واحدة: سعرها ومخزونها وحدود الكمية"],
+  ]],
+  ["الطلبات", [
+    ["GET", "/orders", "طلباتك عبر الـ API — فلترة بالحالة والعائلة والتاريخ"],
+    ["POST", "/orders", "إنشاء طلب مدفوع جديد بيخصم من رصيدك فورًا — مع هيدر Idempotency-Key"],
+    ["GET", "/orders/{order_id}", "حالة طلب معيّن وتفاصيل تسليمه — نقطة الاستطلاع الأساسية"],
+    ["POST", "/orders/{order_id}/cancel", "إلغاء طلب لسه متنفذش واسترجاع رصيده"],
+    ["POST", "/orders/{order_id}/refill", "إعادة تعبئة طلب SMM مكتمل من المورّد"],
+  ]],
+  ["الحسابات", [
+    ["POST", "/accounts", "إنشاء حساب API جديد — مفتوح من غير موافقة"],
+    ["GET", "/accounts", "كل حسابات الـ API بتاعتك وحالتها"],
+    ["GET", "/accounts/{id}", "تفاصيل حساب واحد برقمه"],
+    ["PATCH", "/accounts/{id}", "تعديل الاسم المعروض أو جهة الاتصال لحسابك"],
+  ]],
+  ["المفاتيح", [
+    ["POST", "/accounts/{id}/keys", "إنشاء مفتاح جديد بصلاحيات محددة — بيظهر كامل مرة واحدة بس"],
+    ["GET", "/accounts/{id}/keys", "مفاتيح حساب معيّن وحالة كل مفتاح وآخر استخدام"],
+    ["POST", "/accounts/{id}/keys/{keyId}/rotate", "تدوير مفتاح: الجديد بيظهر مرة واحدة والقديم بيقف فورًا"],
+    ["POST", "/accounts/{id}/keys/{keyId}/revoke", "إلغاء مفتاح نهائيًا — السجل بيبقى ومبيتمسحش"],
+    ["POST", "/keys/regenerate", "إعادة توليد أحدث مفتاح فعّال — القديم بيموت فورًا"],
+  ]],
+  ["الويبهوكات", [
+    ["GET", "/webhooks", "نقاط الويبهوك بتاعتك وحالتها"],
+    ["POST", "/webhooks", "إنشاء ويبهوك على عنوان HTTPS — السرّ بيظهر مرة واحدة عند الإنشاء"],
+    ["PATCH", "/webhooks/{id}", "تعديل رابط الويبهوك أو أحداثه أو حالة تفعيله"],
+    ["DELETE", "/webhooks/{id}", "تعطيل الويبهوك — الصف وسجلات التسليم بيبقوا"],
+    ["GET", "/webhooks/{id}/deliveries", "محاولات تسليم ويبهوك معيّن: نجحت ولا لأ وعدد المحاولات"],
+    ["POST", "/webhooks/{id}/test", "إرسال حدث تجريبي تتأكد إن الويبهوك واصل"],
+    ["POST", "/webhooks/{id}/resend", "إعادة إرسال حدث محفوظ خلال 30 يوم"],
+    ["POST", "/webhooks/{id}/rotate-secret", "تدوير سرّ الويبهوك — الجديد بيظهر مرة واحدة والقديم بيقف"],
+  ]],
+  ["لوحة المعلومات", [
+    ["GET", "/dashboard/summary", "ملخص حسابك للبوابة: الرصيد والطلبات ونسبة النجاح (بجلسة Mini App)"],
+  ]],
 ];
+const API_ENDPOINTS = API_GROUPS.flatMap(([, eps]) => eps);
 let apiKeyOff = false;
-const API_DEMO_KEY = "panda_live_demo_9f27c1";
+const API_DEMO_KEY = "psk_live_demo_9f27c1a4b2";
 function renderApi(tab = "dash"){
-  const keyMasked = "panda_••••••••••••••••••••4f2a";
+  const keyMasked = "psk_live_••••••••••••••••4f2a";
   let body = "";
   if (tab === "dash") body = `
     <div class="pending-card">
       <div class="pc-head"><span class="pc-title">حالة الاتصال</span><span class="status-pill">${apiKeyOff ? "المفتاح معطّل" : "متصل — كل الأنظمة شغالة"}</span></div>
       <div class="meta-rows">
-        <div class="meta-row"><span class="meta-k">الرابط الأساسي</span><span class="meta-v num" dir="ltr">https://api.pandastore.app/reseller-api/v1</span></div>
+        <div class="meta-row"><span class="meta-k">الرابط الأساسي</span><span class="meta-v num" dir="ltr">${API_BASE}</span></div>
+        <div class="meta-row"><span class="meta-k">المصادقة</span><span class="meta-v num" dir="ltr">Authorization: Bearer &lt;key&gt;</span></div>
         <div class="meta-row"><span class="meta-k">رصيد الـ API</span><span class="meta-v num">${money(BALANCE)}</span></div>
         <div class="meta-row"><span class="meta-k">طلبات اليوم</span><span class="meta-v num">12</span></div>
       </div>
       <button class="btn-lg muted" id="apiConnTest">اختبار الاتصال</button>
     </div>
     <div class="pending-card">
-      <div class="pc-head"><span class="pc-title">ابدأ بسرعة</span></div>
-      <div class="code-tabs">${["cURL","Python","JavaScript"].map((x,i)=>`<button class="${i===0 ? "on":""}" data-qs="${x}">${x}</button>`).join("")}</div>
+      <div class="pc-head"><span class="pc-title">ابدأ بسرعة</span><span class="status-pill">٤ عمليات أساسية</span></div>
+      <div class="api-tabs scrollbar-hide" style="margin-top:0">${[["balance","الرصيد"],["services","الكتالوج والمنتجات"],["create","إنشاء طلب"],["status","حالة طلب"]].map(([id, n], i) => `<button class="chip ${i===0 ? "is-active":""}" data-qsop="${id}">${n}</button>`).join("")}</div>
+      <div class="code-tabs" style="margin-top:10px">${["cURL","Python","JavaScript"].map((x,i)=>`<button class="${i===0 ? "on":""}" data-qs="${x}">${x}</button>`).join("")}</div>
       <div class="code-block" id="qsBlock"></div>
       <div class="btn-row2" style="margin-top:10px">
         <button class="btn-lg muted" id="qsCopy">${svgWrap(P.copy)} نسخ الكود</button>
         <button class="btn-lg muted" id="qsKey">استخدم مفتاحي</button>
       </div>
-      <span class="hint">الأمثلة بتستخدم مفتاحًا تجريبيًا — فعّل «استخدم مفتاحي» عشان يتبدل بمفتاحك اللي اتولد من تبويب المفاتيح. والمفتاح الكامل بيظهر مرة واحدة بس عند إنشائه.</span>
+      <span class="hint">اختار العملية واللغة — الأمثلة حقيقية على نفس نقاط التوثيق تحت. فعّل «استخدم مفتاحي» عشان المفتاح التجريبي يتبدل بمفتاحك اللي اتولد من تبويب المفاتيح، في كل الأمثلة مرة واحدة.</span>
     </div>`;
   else if (tab === "keys") body = `
     <div class="menu-list" style="padding:14px">
@@ -4149,7 +4194,7 @@ function renderApi(tab = "dash"){
           : `<span class="hint">المفتاح بيظهر كامل مرة واحدة بس عند إنشائه — النسخ هنا بيديك المفتاح التجريبي للعرض.</span>`}
       </div>
       <div class="field"><label>نطاقات المفتاح (Scopes)</label>
-        <div class="scope-grid">${[["قراءة المنتجات والأسعار", true],["إنشاء الطلبات", true],["قراءة حالة الطلبات", true],["إدارة الويبهوك", false]].map(([n, on]) => `
+        <div class="scope-grid">${[["قراءة الكتالوج — catalog:read", true],["قراءة الرصيد — balance:read", true],["قراءة الطلبات — orders:read", true],["إنشاء الطلبات — orders:create", true],["إدارة الويبهوك — webhooks:manage", false]].map(([n, on]) => `
           <div class="meta-row"><span class="meta-k">${n}</span><button class="switch ${on ? "on":""}" data-scope aria-label="${n}"></button></div>`).join("")}
         </div>
       </div>
@@ -4176,17 +4221,29 @@ function renderApi(tab = "dash"){
       <div class="pc-head"><span class="pc-title">إعدادات الويبهوك</span><span class="status-pill">مفعّل</span></div>
       <div class="field"><label>رابط الاستقبال (Endpoint)</label><input type="url" value="https://example.com/panda-webhook" dir="ltr" style="text-align:left"></div>
       <div class="field"><label>الأحداث</label>
-        <div class="scope-grid">${["order.completed","order.delivered","order.refunded","deposit.confirmed"].map(ev => `
+        <div class="scope-grid">${["order.completed","order.failed","stock.changed"].map(ev => `
           <div class="meta-row"><span class="meta-k num" dir="ltr">${ev}</span><button class="switch on" data-scope aria-label="${ev}"></button></div>`).join("")}
         </div>
       </div>
       <div class="btn-row2"><button class="btn-lg muted" id="whTest">إرسال حدث تجريبي</button><button class="btn-lg primary" id="whSave">حفظ الإعدادات</button></div>
     </div>`;
   else if (tab === "docs") body = `
-    <div class="svc-list">${API_ENDPOINTS.map(([m, p, d]) => `
+    <div class="pending-card">
+      <div class="pc-head"><span class="pc-title">المصادقة والأساسيات</span><span class="status-pill">٣٠ نقطة اتصال</span></div>
+      <div class="meta-rows">
+        <div class="meta-row"><span class="meta-k">الرابط الأساسي</span><span class="meta-v num" dir="ltr">${API_BASE}</span></div>
+        <div class="meta-row"><span class="meta-k">الطريقة الأولى</span><span class="meta-v num" dir="ltr">Authorization: Bearer psk_live_…</span></div>
+        <div class="meta-row"><span class="meta-k">الطريقة الثانية</span><span class="meta-v num" dir="ltr">X-API-Key: psk_live_…</span></div>
+        <div class="meta-row"><span class="meta-k">حد الطلبات</span><span class="meta-v num">100 طلب / دقيقة لكل مفتاح</span></div>
+      </div>
+      <p class="hint">كل طلب — ماعدا فحص الصحة — لازم يحمل مفتاحك بواحدة من الطريقتين. الطلبات المدفوعة بتتخصم من رصيد حسابك الحالي، وكل عملية شراء لازم يبقى معاها هيدر Idempotency-Key فريد عشان إعادة المحاولة متعملش طلب مكرر.</p>
+    </div>
+    ${API_GROUPS.map(([g, eps]) => `
+    <div class="pc-head" style="margin-top:18px"><span class="pc-title">${g}</span><span class="status-pill num">${eps.length}</span></div>
+    <div class="svc-list">${eps.map(([m, p, d]) => `
       <div class="svc-card" style="cursor:default">
         <span class="svc-text"><span class="svc-name num" dir="ltr" style="text-align:left">${m} ${p}</span><span class="svc-sub" style="display:block">${d}</span></span>
-      </div>`).join("")}</div>
+      </div>`).join("")}</div>`).join("")}
     <button class="btn-lg primary" id="apiSwagger" style="margin-top:12px">افتح Swagger التفاعلي</button>
     <details class="fold" style="margin-top:12px"><summary>معلومات عن بوت المتجر للمطورين</summary><div class="fold-body">تقدر تربط بوتك أو موقعك بنفس المفتاح — الطلبات بتتنفذ من نفس مخزون المتجر وبتظهر في حسابك هنا وفي البوت.</div></details>
     <div class="pending-card">
@@ -4197,43 +4254,61 @@ function renderApi(tab = "dash"){
     </div>`;
   else if (tab === "play") body = `
     <div class="pending-card">
-      <div class="pc-head"><span class="pc-title">محاكاة طلب (Playground)</span></div>
-      <div class="field"><label>المنتج</label><select id="pgProd">${PRODUCTS.filter(p=>p.listed).slice(0, 10).map(p => `<option value="${p.id}">${p.name} — ${money(p.price)}</option>`).join("")}</select></div>
-      <div class="field"><label>الكمية</label><input type="number" id="pgQty" value="1" min="1"></div>
+      <div class="pc-head"><span class="pc-title">محاكاة طلب (Playground)</span><span class="status-pill">٣٠ نقطة متاحة</span></div>
+      <div class="field"><label>نقطة الاتصال</label><select id="pgEp">${API_GROUPS.map(([g, eps], gi) => `<optgroup label="${g}">${eps.map(([m, p], ei) => `<option value="${gi}:${ei}" ${g === "الطلبات" && p === "/orders" && m === "POST" ? "selected" : ""}>${m} ${p}</option>`).join("")}</optgroup>`).join("")}</select></div>
+      <div id="pgFields"></div>
       <button class="btn-lg primary" id="pgRun">نفّذ الطلب التجريبي</button>
-      <div class="code-block" id="pgOut" style="margin-top:12px">// النتيجة هتظهر هنا</div>
+      <div class="code-block" id="pgOut" style="margin-top:12px">// اختار نقطة اتصال ونفّذ — الطلب والرد هيظهروا هنا</div>
+      <span class="hint">المحاكاة للعرض بس: مفيش خصم حقيقي ولا طلب فعلي بيتبعت. في الكود الحقيقي نفس الطلب ده بيتنفذ بمفتاحك على الرابط الأساسي.</span>
     </div>`;
   $("#apiBody").innerHTML = `
     <div class="api-tabs scrollbar-hide">${API_TABS.map(([id, n]) => `<button class="chip ${tab===id ? "is-active":""}" data-apitab="${id}">${n}</button>`).join("")}</div>
     <div class="api-panel">${body}</div>`;
   $$("[data-apitab]").forEach(b => b.addEventListener("click", () => renderApi(b.dataset.apitab)));
   $$("[data-scope]").forEach(b => b.addEventListener("click", () => b.classList.toggle("on")));
-  const QS = {
-    "cURL": `curl -X GET https://api.pandastore.app/reseller-api/v1/products \\\n  -H "Authorization: Bearer panda_your_key"`,
-    "Python": `import requests\nr = requests.get("https://api.pandastore.app/reseller-api/v1/products",\n  headers={"Authorization": "Bearer panda_your_key"})\nprint(r.json())`,
-    "JavaScript": `const r = await fetch("https://api.pandastore.app/reseller-api/v1/products", {\n  headers: { Authorization: "Bearer panda_your_key" }\n});\nconsole.log(await r.json());`,
+  /* Quickstart: the four core operations × three languages, generated from
+     the real surface so the own-key toggle rewrites EVERY snippet at once. */
+  const QS_OPS = {
+    balance:  { method:"GET",  path:"/account/balance" },
+    services: { method:"GET",  path:"/services" },
+    create:   { method:"POST", path:"/orders", body:{ service_id:"store:23", quantity:1, recipient:"user@mail.com" } },
+    status:   { method:"GET",  path:"/orders/PRD-802" },
   };
-  let qsTab = "cURL", qsUseKey = false;
-  const drawQs = name => {
-    qsTab = name;
+  const qsSnippet = (opId, lang, key) => {
+    const op = QS_OPS[opId], url = API_BASE + op.path;
+    const auth = `"Authorization": "Bearer ${key}"`;
+    if (lang === "cURL"){
+      if (op.method === "POST") return `curl -s -X POST "${url}" \\\n  -H "Authorization: Bearer ${key}" \\\n  -H "Content-Type: application/json" \\\n  -H "Idempotency-Key: my-order-001" \\\n  -d '${JSON.stringify(op.body)}'`;
+      return `curl -s "${url}" \\\n  -H "Authorization: Bearer ${key}"`;
+    }
+    if (lang === "Python"){
+      if (op.method === "POST") return `import requests\n\nr = requests.post("${url}",\n  headers={${auth},\n           "Idempotency-Key": "my-order-001"},\n  json=${JSON.stringify(op.body, null, 2).replace(/\n/g, "\n  ")})\nprint(r.status_code, r.json())`;
+      return `import requests\n\nr = requests.get("${url}",\n  headers={${auth}})\nprint(r.json())`;
+    }
+    if (op.method === "POST") return `const r = await fetch("${url}", {\n  method: "POST",\n  headers: { Authorization: "Bearer ${key}",\n             "Content-Type": "application/json",\n             "Idempotency-Key": "my-order-001" },\n  body: JSON.stringify(${JSON.stringify(op.body)})\n});\nconsole.log(r.status, await r.json());`;
+    return `const r = await fetch("${url}", {\n  headers: { Authorization: "Bearer ${key}" }\n});\nconsole.log(await r.json());`;
+  };
+  let qsOp = "balance", qsTab = "cURL", qsUseKey = false;
+  const drawQs = () => {
     const el = $("#qsBlock"); if (!el) return;
-    el.textContent = qsUseKey ? QS[name].split("panda_your_key").join(API_DEMO_KEY) : QS[name];
+    el.textContent = qsSnippet(qsOp, qsTab, qsUseKey ? API_DEMO_KEY : "YOUR_API_KEY");
   };
   if (tab === "dash"){
-    drawQs("cURL");
-    $$("[data-qs]").forEach(b => b.addEventListener("click", () => { $$("[data-qs]").forEach(x => x.classList.toggle("on", x === b)); drawQs(b.dataset.qs); }));
+    drawQs();
+    $$("[data-qsop]").forEach(b => b.addEventListener("click", () => { qsOp = b.dataset.qsop; $$("[data-qsop]").forEach(x => x.classList.toggle("is-active", x === b)); drawQs(); }));
+    $$("[data-qs]").forEach(b => b.addEventListener("click", () => { qsTab = b.dataset.qs; $$("[data-qs]").forEach(x => x.classList.toggle("on", x === b)); drawQs(); }));
     $("#qsCopy").addEventListener("click", () => copyText($("#qsBlock").textContent, "اتنسخ كود البداية السريعة"));
     $("#qsKey").addEventListener("click", e => {
       qsUseKey = !qsUseKey;
       e.currentTarget.textContent = qsUseKey ? "رجوع للمفتاح التجريبي" : "استخدم مفتاحي";
-      drawQs(qsTab);
+      drawQs();
       toast(qsUseKey ? "الأمثلة بقت بمفتاحك" : "الأمثلة رجعت للمفتاح التجريبي");
     });
     $("#apiConnTest").addEventListener("click", e => { const b = e.currentTarget; b.innerHTML = `<span class="spinner"></span> بنختبر…`; setTimeout(() => { b.textContent = apiKeyOff ? "الاتصال موجود — بس المفتاح معطّل" : "الاتصال سليم — زمن الاستجابة 84ms"; }, 800); });
   }
   if (tab === "keys"){
     const copyBtn = $("#apiCopy");
-    if (copyBtn && !apiKeyOff) copyBtn.addEventListener("click", () => copyText("panda_demo_key_not_real", "اتنسخ المفتاح"));
+    if (copyBtn && !apiKeyOff) copyBtn.addEventListener("click", () => copyText(API_DEMO_KEY, "اتنسخ المفتاح"));
     $("#apiKeyToggle").addEventListener("click", () => {
       apiKeyOff = !apiKeyOff;
       renderApi("keys");
@@ -4259,9 +4334,9 @@ function renderApi(tab = "dash"){
         <div class="meta-rows">
           <div class="meta-row"><span class="meta-k">الحالة</span><span class="status-chip ${o.cls}">${o.status}</span></div>
           <div class="meta-row"><span class="meta-k">الإجمالي</span><span class="meta-v num">${money(o.price)}</span></div>
-          <div class="meta-row"><span class="meta-k">المصدر</span><span class="meta-v">Reseller API</span></div>
+          <div class="meta-row"><span class="meta-k">المصدر</span><span class="meta-v">Panda Store API v1</span></div>
         </div>
-        <div class="code-block">GET /reseller-api/v1/orders/${o.ref}\n→ 200 OK · status: "${o.statusKey}"</div>`,
+        <div class="code-block">GET /api/v1/orders/${o.ref}\n→ 200 OK · status: "${o.statusKey}"</div>`,
         footerHTML: `
           ${(o.statusKey === "completed" || o.statusKey === "delivered") ? `<div class="btn-row2"><button class="btn-lg muted" id="apiOrdResend">إعادة إرسال التسليم</button><button class="btn-lg muted" id="apiOrdRefill">إعادة تعبئة</button></div>` : ""}
           ${(o.statusKey === "processing" || o.statusKey === "pending") ? `<button class="btn-lg muted" id="apiOrdCancel" style="color:var(--destructive)">إلغاء الطلب</button>` : ""}
@@ -4289,27 +4364,88 @@ function renderApi(tab = "dash"){
   if (tab === "docs"){
     $("#apiSwagger").addEventListener("click", () => { renderSwagger(); goPlain("view-swagger"); });
     $("#aiAsk").addEventListener("click", () => {
-      $("#aiAns").innerHTML = `<div class="meta-rows" style="margin-top:10px"><p style="font-size:14px; line-height:1.9; font-weight:600">لإنشاء طلب شراء: ابعت POST لـ /api/store/orders مع { product_id, quantity } ومفتاحك في هيدر Authorization — والرد هيكون فيه رقم الطلب وحالته، وبيانات التسليم بتظهر في GET /api/store/orders/:id بعد اكتماله.</p></div>`;
+      $("#aiAns").innerHTML = `<div class="meta-rows" style="margin-top:10px"><p style="font-size:14px; line-height:1.9; font-weight:600">لإنشاء طلب شراء: ابعت POST لـ /orders من الرابط الأساسي مع جسم { service_id, quantity, recipient } ومفتاحك في هيدر Authorization: Bearer وهيدر Idempotency-Key فريد — الرد بيكون 201 وفيه رقم الطلب وحالته، وحالة الطلب وبيانات تسليمه بتتابعها من GET /orders/{order_id}. ورصيدك قبل ما تبدأ من GET /account/balance، والكتالوج كله من GET /services.</p></div>`;
     });
   }
   if (tab === "play"){
+    const pgEp = $("#pgEp"), pgFields = $("#pgFields"), pgOut = $("#pgOut");
+    const pgCurrent = () => { const [gi, ei] = pgEp.value.split(":").map(Number); return API_GROUPS[gi][1][ei]; };
+    const pgDrawFields = () => {
+      const [m, p] = pgCurrent();
+      let h = "";
+      if (p.includes("{order_id}")) h += `<div class="field"><label>رقم الطلب (order_id)</label><input type="text" id="pgOrderId" value="${ORDERS[0] ? ORDERS[0].ref : "PRD-802"}" dir="ltr" style="text-align:left"></div>`;
+      if (p.includes("{service_id}")) h += `<div class="field"><label>معرّف الخدمة (service_id)</label><input type="text" id="pgSvcId" value="store:23" dir="ltr" style="text-align:left"></div>`;
+      if (p.includes("{keyId}")) h += `<div class="field"><label>رقم الحساب والمفتاح</label><input type="text" id="pgIds" value="1 / 1" dir="ltr" style="text-align:left"></div>`;
+      else if (p.includes("{id}")) h += `<div class="field"><label>الرقم (id)</label><input type="text" id="pgIds" value="1" dir="ltr" style="text-align:left"></div>`;
+      if (m === "POST" && p === "/orders") h += `
+        <div class="field"><label>الخدمة</label><select id="pgProd">${PRODUCTS.filter(x=>x.listed).slice(0, 10).map(x => `<option value="${x.id}">${x.name} — ${money(x.price)}</option>`).join("")}</select></div>
+        <div class="field"><label>الكمية</label><input type="number" id="pgQty" value="1" min="1"></div>
+        <div class="field"><label>المستلم (إيميل / يوزر)</label><input type="text" id="pgRecip" value="user@mail.com" dir="ltr" style="text-align:left"></div>`;
+      if (m === "POST" && p === "/webhooks") h += `<div class="field"><label>رابط الويبهوك</label><input type="url" id="pgWhUrl" value="https://example.com/panda-webhook" dir="ltr" style="text-align:left"></div>`;
+      pgFields.innerHTML = h;
+    };
+    const pgMock = (m, p) => {
+      if (p === "/health") return [200, { ok:true, version:"1" }];
+      if (p === "/account/balance") return [200, { balance: BALANCE, currency:"USD" }];
+      if (p === "/account") return [200, { status:"active", display_name:"متجر الشريك", created_at:"2026-11-20" }];
+      if (p === "/account/transactions") return [200, { data:[{ ref:"ord:PRD-802", amount:-6.50, note:"طلب API" }, { ref:"dep:3455", amount:25.00, note:"إيداع" }], page:1 }];
+      if (p === "/account/usage") return [200, { orders:12, completed:11, spent:47.25, window:"آخر ٣٠ يوم" }];
+      if (p === "/services") return [200, { services: PRODUCTS.filter(x=>x.listed).slice(0, 3).map(x => ({ id:`store:${x.id}`, name:x.name, price:x.price, stock:x.stock })) }];
+      if (p.includes("/services/")) return [200, { id: ($("#pgSvcId")||{}).value || "store:23", family:"store", price:3.25, stock:14, min:1, max:1 }];
+      if (m === "GET" && p === "/orders") return [200, { data: ORDERS.slice(0, 3).map(o => ({ id:o.ref, status:o.statusKey, total:o.price })) }];
+      if (m === "POST" && p === "/orders"){
+        const prod = PRODUCTS.find(x => x.id === +($("#pgProd") ? $("#pgProd").value : 23)) || PRODUCTS[0];
+        const q = Math.max(1, +($("#pgQty") ? $("#pgQty").value : 1) || 1);
+        return [201, { id:"PRD-9001", service_id:`store:${prod.id}`, quantity:q, recipient: ($("#pgRecip")||{}).value || "user@mail.com", total: +(prod.price * q).toFixed(2), status:"processing" }];
+      }
+      if (p.includes("/orders/") && m === "GET"){
+        const id = ($("#pgOrderId")||{}).value || "PRD-802";
+        const o = ORDERS.find(x => x.ref === id);
+        return [200, { id, status: o ? o.statusKey : "processing", total: o ? o.price : 3.25 }];
+      }
+      if (p.includes("/orders/") && p.endsWith("/cancel")) return [200, { id: ($("#pgOrderId")||{}).value || "PRD-802", status:"cancelled", refunded:true }];
+      if (p.includes("/orders/") && p.endsWith("/refill")) return [202, { id: ($("#pgOrderId")||{}).value || "PRD-802", refill:"queued" }];
+      if (p === "/accounts" && m === "GET") return [200, { accounts:[{ id:1, status:"active", display_name:"متجر الشريك" }] }];
+      if (p === "/accounts" && m === "POST") return [201, { id:2, status:"active", display_name:"حساب جديد" }];
+      if (p.includes("/keys") && m === "GET") return [200, { keys:[{ prefix:"psk_live_…4f2a", status:"active", scopes:["catalog:read","orders:create"] }] }];
+      if (p.includes("/keys") || p === "/keys/regenerate") return [201, { key:"psk_live_•••• (بيظهر كامل مرة واحدة بس)", status:"active" }];
+      if (p.includes("/webhooks") && m === "GET" && !p.includes("deliveries")) return [200, { webhooks:[{ id:1, url:"https://example.com/panda-webhook", events:["order.completed"], active:true }] }];
+      if (p.includes("/deliveries")) return [200, { deliveries:[{ event:"order.completed", ok:true, attempts:1 }] }];
+      if (p.includes("/webhooks")) return [200, { ok:true, note:"اتنفذ على الويبهوك التجريبي" }];
+      if (p === "/dashboard/summary") return [200, { balance: BALANCE, orders:12, completed:11, success_rate:"92%" }];
+      return [200, { ok:true }];
+    };
+    pgDrawFields();
+    pgEp.addEventListener("change", pgDrawFields);
     $("#pgRun").addEventListener("click", e => {
-      const p = PRODUCTS.find(x => x.id === +$("#pgProd").value);
-      const q = Math.max(1, +$("#pgQty").value || 1);
-      const out = $("#pgOut");
-      out.textContent = "// جاري التنفيذ…";
-      setTimeout(() => { out.textContent = `POST /reseller-api/v1/orders → 201 Created\n{\n  "id": "PRD-9001",\n  "product": "${p.name}",\n  "qty": ${q},\n  "total": "${money(p.price * q)}",\n  "status": "completed"\n}`; }, 800);
+      const [m, p] = pgCurrent();
+      let path = p;
+      const oid = $("#pgOrderId"), sid = $("#pgSvcId"), ids = $("#pgIds");
+      if (oid) path = path.replace("{order_id}", oid.value || "PRD-802");
+      if (sid) path = path.replace("{service_id}", sid.value || "store:23");
+      if (ids) path = path.replace("{id}", (ids.value.split("/")[0] || "1").trim()).replace("{keyId}", (ids.value.split("/")[1] || "1").trim());
+      const b = e.currentTarget; b.innerHTML = `<span class="spinner"></span> بنفّذ…`;
+      pgOut.textContent = "// جاري التنفيذ…";
+      setTimeout(() => {
+        b.textContent = "نفّذ الطلب التجريبي";
+        const [code, payload] = pgMock(m, p);
+        let req = `${m} ${API_BASE}${path}\nAuthorization: Bearer ${API_DEMO_KEY}`;
+        if (m === "POST" && p === "/orders") req += `\nIdempotency-Key: my-order-001\n\n${JSON.stringify({ service_id:`store:${$("#pgProd").value}`, quantity: Math.max(1, +$("#pgQty").value || 1), recipient: $("#pgRecip").value }, null, 2)}`;
+        pgOut.textContent = `${req}\n\n→ ${code} ${code === 201 ? "Created" : "OK"} · application/json\n${JSON.stringify(payload, null, 2)}`;
+      }, 700);
     });
   }
 }
 function renderSwagger(){
   $("#swaggerBody").innerHTML = `
-    <p class="section-sub" style="margin-top:10px">توثيق تفاعلي لكل endpoints المتجر — نفس اللي على صفحة الـ API في الموقع.</p>
-    <div class="svc-list" style="margin-top:12px">${API_ENDPOINTS.map(([m, p, d]) => `
+    <p class="section-sub" style="margin-top:10px">توثيق تفاعلي لكل نقاط اتصال واجهة Panda Store API v1 — الرابط الأساسي <span class="num" dir="ltr">${API_BASE}</span> والمصادقة بهيدر Authorization: Bearer أو X-API-Key.</p>
+    ${API_GROUPS.map(([g, eps]) => `
+    <div class="pc-head" style="margin-top:18px"><span class="pc-title">${g}</span><span class="status-pill num">${eps.length}</span></div>
+    <div class="svc-list" style="margin-top:10px">${eps.map(([m, p, d]) => `
       <details class="fold">
         <summary><span class="num" dir="ltr">${m} ${p}</span></summary>
-        <div class="fold-body">${d}<div class="code-block" style="margin-top:8px">${m} ${p}\nAuthorization: Bearer panda_your_key\n\n→ 200 OK · application/json</div></div>
-      </details>`).join("")}</div>`;
+        <div class="fold-body">${d}<div class="code-block" style="margin-top:8px">${m} ${API_BASE}${p}\nAuthorization: Bearer YOUR_API_KEY\n\n→ 200 OK · application/json</div></div>
+      </details>`).join("")}</div>`).join("")}`;
 }
 
 /* ---------------- content pages (§21 — services, blog, legal, category landings) ---------------- */
