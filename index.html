@@ -2520,6 +2520,14 @@ function requireAuth(){
 }
 
 /* ---------------- quick-buy sheet (JS spec §3) ---------------- */
+/* Owner ruling: a successful purchase opens that order's DETAIL view
+   with its delivery data — never a congratulations bubble or sheet.
+   From the detail, «فتح صفحة الطلب» reaches the standalone order page. */
+function openPurchasedOrder(o){
+  if (!o) return;
+  closeSheet(true);
+  openOrderSheet(o);
+}
 function openQuickBuy(p, qty = 1, collected = null){
   /* collect-flagged products gather their per-unit data first (§18) */
   if (p.collect && !collected){
@@ -2559,14 +2567,12 @@ function openQuickBuy(p, qty = 1, collected = null){
     btn.disabled = true;
     btn.innerHTML = `<span class="spinner"></span> جاري التنفيذ…`;
     setTimeout(() => {
-      btn.classList.remove("primary"); btn.classList.add("success");
-      btn.innerHTML = `${IC.check} تم الشراء بنجاح`;
       BALANCE = +(BALANCE - total).toFixed(2);
       syncBalanceUI();
-      ORDERS.unshift({ name:p.name, ref:"PRD-" + (820 + ORDERS.length), pid:p.id, qty, unit:p.price, price:total, date:"دلوقتي", status:"مكتمل", statusKey:"completed", cls:"st-done", pay:"رصيد المحفظة", delivery: collected ? collectedDelivery({ [p.id]: collected }) : "اتبعت تفاصيل التسليم على حسابك — هتلاقيها في «الأكواد وسجل المشتريات»." });
+      const order = { name:p.name, ref:"PRD-" + (820 + ORDERS.length), pid:p.id, qty, unit:p.price, price:total, date:"دلوقتي", status:"مكتمل", statusKey:"completed", cls:"st-done", pay:"رصيد المحفظة", delivery: collected ? collectedDelivery({ [p.id]: collected }) : "اتبعت تفاصيل التسليم على حسابك — هتلاقيها في «الأكواد وسجل المشتريات»." };
+      ORDERS.unshift(order);
       renderOrders();
-      toast(`مبروك! اتفعّل «${p.name}» في حسابك`);
-      setTimeout(()=> closeSheet(), 650);
+      openPurchasedOrder(order);
     }, 850);
   });
 }
@@ -2621,19 +2627,10 @@ function openCartSheet(){
     btn.innerHTML = `<span class="spinner"></span> جاري التنفيذ…`;
     setTimeout(() => {
       BALANCE = +(BALANCE - total).toFixed(2); syncBalanceUI();
-      ok.forEach(p => ORDERS.unshift({ name:p.name, ref:"PRD-" + (820 + ORDERS.length), pid:p.id, qty:1, unit:p.price, price:p.price, date:"دلوقتي", status:"مكتمل", statusKey:"completed", cls:"st-done", pay:"رصيد المحفظة", delivery:"اتبعت تفاصيل التسليم على حسابك — هتلاقيها في «الأكواد وسجل المشتريات»." }));
+      const created = [];
+      ok.forEach(p => { const o = { name:p.name, ref:"PRD-" + (820 + ORDERS.length), pid:p.id, qty:1, unit:p.price, price:p.price, date:"دلوقتي", status:"مكتمل", statusKey:"completed", cls:"st-done", pay:"رصيد المحفظة", delivery:"اتبعت تفاصيل التسليم على حسابك — هتلاقيها في «الأكواد وسجل المشتريات»." }; ORDERS.unshift(o); created.push(o); });
       state.cart.clear(); syncCart(); renderOrders();
-      openSheet({
-        title: "تم الشراء بنجاح",
-        bodyHTML: `<div class="success-hero">
-          <span class="success-ring">${IC.check}</span>
-          <h3 style="font-size:20px; font-weight:800">مبروك! طلبك اتنفذ</h3>
-          <p style="color:var(--muted-foreground); font-weight:600">بيانات التسليم وصلت حسابك — هتلاقيها في طلباتك وفي «الأكواد وسجل المشتريات»</p>
-        </div>`,
-        footerHTML: `<button class="btn-lg primary" id="okOrders">شوف طلباتي</button>`,
-        variant: "card",
-      });
-      $("#okOrders").addEventListener("click", () => { closeSheet(); switchTab(1); });
+      openPurchasedOrder(created[0]);
     }, 900);
   });
 }
@@ -3282,15 +3279,10 @@ function openPackageWizard(pkg){
       btn.innerHTML = `<span class="spinner"></span> جاري تنفيذ الطلب…`;
       setTimeout(() => {
         BALANCE = +(BALANCE - total).toFixed(2); syncBalanceUI();
-        ORDERS.unshift({ name: pkg.name, ref: "PRD-" + (820 + ORDERS.length), pid: 0, qty: 1, unit: pkg.price, price: total, date: "دلوقتي", status: "قيد التنفيذ", statusKey: "processing", cls: "st-prog", pay: "رصيد المحفظة", delivery: collectedDelivery(collected) || "طلب باقة — التنفيذ بدأ وهيوصلك التأكيد على حسابك." });
+        const order = { name: pkg.name, ref: "PRD-" + (820 + ORDERS.length), pid: 0, qty: 1, unit: pkg.price, price: total, date: "دلوقتي", status: "قيد التنفيذ", statusKey: "processing", cls: "st-prog", pay: "رصيد المحفظة", delivery: collectedDelivery(collected) || "طلب باقة — التنفيذ بدأ وهيوصلك التأكيد على حسابك." };
+        ORDERS.unshift(order);
         renderOrders();
-        openSheet({
-          title: "اتنفذ طلب الباقة",
-          bodyHTML: `<div class="success-hero"><span class="success-ring">${IC.check}</span><h3 style="font-size:20px; font-weight:800">مبروك! باقتك بقت قيد التنفيذ</h3><p style="color:var(--muted-foreground); font-weight:600">البيانات اللي دخلتها وصلت لفريق التنفيذ — الدعوات والتفعيلات هتتم على بياناتك، وتقدر تتابع الحالة من طلباتك.</p></div>`,
-          footerHTML: `<button class="btn-lg primary" id="pkgOrders">شوف طلباتي</button>`,
-          variant: "card",
-        });
-        $("#pkgOrders").addEventListener("click", () => { closeSheet(); switchTab(1); });
+        openPurchasedOrder(order);
       }, 900);
     });
   }
@@ -3939,19 +3931,10 @@ function openCheckoutSheet(){
       btn.innerHTML = `<span class="spinner"></span> جاري تنفيذ الدفع…`;
       setTimeout(() => {
         if (method.id === "balance"){ BALANCE = +(BALANCE - total).toFixed(2); syncBalanceUI(); }
-        items.forEach(p => ORDERS.unshift({ name:p.name, ref:"PRD-" + (820 + ORDERS.length), pid:p.id, qty:qtys[p.id], unit:p.price, price:p.price * qtys[p.id], date:"دلوقتي", status:"مكتمل", statusKey:"completed", cls:"st-done", pay:method.name, delivery:"اتبعت تفاصيل التسليم على حسابك — هتلاقيها في «الأكواد وسجل المشتريات»." }));
+        const created = [];
+        items.forEach(p => { const o = { name:p.name, ref:"PRD-" + (820 + ORDERS.length), pid:p.id, qty:qtys[p.id], unit:p.price, price:p.price * qtys[p.id], date:"دلوقتي", status:"مكتمل", statusKey:"completed", cls:"st-done", pay:method.name, delivery:"اتبعت تفاصيل التسليم على حسابك — هتلاقيها في «الأكواد وسجل المشتريات»." }; ORDERS.unshift(o); created.push(o); });
         state.cart.clear(); syncCart(); renderOrders();
-        openSheet({
-          title: "تم الشراء بنجاح",
-          bodyHTML: `<div class="success-hero">
-            <span class="success-ring">${IC.check}</span>
-            <h3 style="font-size:20px; font-weight:800">مبروك! طلبك اتنفذ</h3>
-            <p style="color:var(--muted-foreground); font-weight:600">بيانات التسليم وصلت حسابك — هتلاقيها في طلباتك وفي «الأكواد وسجل المشتريات»</p>
-          </div>`,
-          footerHTML: `<button class="btn-lg primary" id="okOrders">شوف طلباتي</button>`,
-          variant: "card",
-        });
-        $("#okOrders").addEventListener("click", () => { closeSheet(); switchTab(1); });
+        openPurchasedOrder(created[0]);
       }, 900);
     });
   };
