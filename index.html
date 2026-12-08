@@ -516,14 +516,20 @@ h1,h2,h3,p{ margin:0; }
 }
 .sheet-panel::-webkit-scrollbar{ display:none; }
 :root[data-theme="light"] .sheet-panel{ box-shadow:0 -18px 55px rgba(15,23,42,.16); }
-/* popup-type content (announcements): the reference's centered floating card —
-   inset from all edges, full rounded corners, detached glass X above it */
+/* popup-type content (promos, confirmations, product preview): the
+   REFERENCE modal's exact form (spec §7): centered floating card on the
+   sheet shell — surface = page background token (dark #141414 / light
+   #f2f3f5, i.e. --sheet-bg), inset 22px on all sides, max-width 512,
+   radius 24px on ALL corners, 1px border in the theme border token,
+   detached glass X floating 54px above the card, enter/exit =
+   opacity + scale .95→1 + y 20→0. */
 .sheet-wrap.card{ top:0; align-items:center; padding:22px; box-sizing:border-box; }
 .sheet-panel.card{
-  border-radius:28px; border-bottom:1px solid var(--border);
-  max-height:calc(100vh - 140px); padding-bottom:22px;
-  transform:translateY(18px) scale(.97); opacity:0;
-  transition:transform .45s var(--ease-sheet), opacity .3s var(--ease-standard);
+  background:var(--sheet-bg);
+  border-radius:24px; border:1px solid var(--border);
+  max-height:calc(100vh - 140px); padding:0 16px 22px;
+  transform:translateY(20px) scale(.95); opacity:0;
+  transition:transform .3s var(--ease-standard), opacity .3s var(--ease-standard);
   box-shadow:0 24px 60px rgba(0,0,0,.5);
 }
 :root[data-theme="light"] .sheet-panel.card{ box-shadow:0 24px 60px rgba(15,23,42,.22); }
@@ -2362,8 +2368,8 @@ function openProductSheet(p){
   openSheet({
     title: p.name,
     sub: `${p.catName} · ${p.sub}`,
+    variant: "card",
     bodyHTML: `
-      <div class="sheet-art ${p.img ? "has-photo" : ""}" ${p.img ? "" : `style="background:${p.grad}"`}>${artHTML(p)}</div>
       <div class="dchips">
         <span class="dchip">${svgWrap('<path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5z"/>')}${p.delivery}</span>
         <span class="dchip">${svgWrap('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}المدة: ${p.dur}</span>
@@ -2431,6 +2437,7 @@ function requireAuth(){
   openSheet({
     title: "محتاج تسجّل دخولك",
     sub: "رصيدك وطلباتك وأكوادك مربوطين بحسابك",
+    variant: "card",
     bodyHTML: `<p style="font-size:15px; line-height:1.9; font-weight:600">عشان تشتري أو تشحن رصيدك أو تتابع طلباتك، سجّل دخولك الأول — بياخد ثواني وبحساب جوجل أو تيليجرام أو إيميلك.</p>`,
     footerHTML: `<button class="btn-lg primary" id="gateLogin">تسجيل الدخول</button>`,
   });
@@ -2449,6 +2456,7 @@ function openQuickBuy(p, qty = 1, collected = null){
   openSheet({
     title: "شراء سريع",
     sub: "راجع الطلب وادفع من رصيدك",
+    variant: "card",
     bodyHTML: `
       <div class="cart-line">
         <div class="cart-line-text">
