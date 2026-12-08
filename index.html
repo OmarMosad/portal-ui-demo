@@ -84,7 +84,10 @@
 }
 
 html{ scrollbar-width:thin; scrollbar-gutter:stable; }
-*, *::before, *::after{ box-sizing:border-box; }
+*, *::before, *::after{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+/* touch taps never flash blue (owner ruling): hover styles live behind
+   (hover:hover) below; press feedback is :active scale/opacity only. */
+button:focus:not(:focus-visible), a:focus:not(:focus-visible){ outline:none; }
 html, body{ overflow-x:hidden; overflow-x:clip; max-width:100%; }
 img, svg{ max-width:100%; }
 /* icon guard (owner catch): EVERY icon inside a button/link gets a sane
@@ -309,7 +312,7 @@ h1,h2,h3,p{ margin:0; }
   font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:4px;
   box-shadow:var(--glass-shadow); transition:background-color .2s, transform .15s var(--ease-standard);
 }
-.btn-price:hover{ background:color-mix(in srgb, var(--primary) 90%, transparent); }
+@media (hover:hover) and (pointer:fine){ .btn-price:hover{ background:color-mix(in srgb, var(--primary) 90%, transparent); } }
 .btn-price:active{ transform:scale(.96); background:color-mix(in srgb, var(--primary) 80%, transparent); }
 .btn-price svg{ width:12px; height:12px; }
 .btn-cart{
@@ -456,7 +459,7 @@ h1,h2,h3,p{ margin:0; }
   border-radius:99em; background:transparent; border:none; cursor:pointer;
   opacity:.4; color:var(--foreground); transition:opacity .16s, color .16s; position:relative; z-index:1;
 }
-.tab-opt:hover{ opacity:.7; }
+@media (hover:hover) and (pointer:fine){ .tab-opt:hover{ opacity:.7; } }
 .tab-opt.is-active{ opacity:1; color:var(--primary); }
 .swap{ position:relative; width:100%; display:grid; grid-template-columns:minmax(0,1fr); place-items:center; }
 .swap-layer{ grid-area:1/1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; }
@@ -562,7 +565,7 @@ h1,h2,h3,p{ margin:0; }
 .btn-lg:active{ transform:scale(.98); }
 .btn-lg svg{ width:20px; height:20px; }
 .btn-lg.primary{ background:var(--primary); color:var(--primary-foreground); }
-.btn-lg.primary:hover{ background:color-mix(in srgb, var(--primary) 90%, transparent); }
+@media (hover:hover) and (pointer:fine){ .btn-lg.primary:hover{ background:color-mix(in srgb, var(--primary) 90%, transparent); } }
 .btn-lg.muted{ background:var(--muted); color:var(--foreground); }
 .btn-lg.success{ background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); }
 .btn-lg:disabled{ opacity:.5; pointer-events:none; }
@@ -674,12 +677,42 @@ h1,h2,h3,p{ margin:0; }
 .profile-hero .avatar-disc{ width:76px; height:76px; font-size:32px; }
 .profile-name{ font-size:21px; font-weight:800; }
 .profile-id{ font-size:13px; color:var(--muted-foreground); font-weight:600; }
+/* wallet card — sculpted finish (owner beauty pass): layered glow + dot
+   texture + inset top light + rich shadow; quiet label, strong figure,
+   tidy ID row with a compact copy button, compact action pills. */
 .balance-card{
-  margin-top:14px; border-radius:22px; padding:16px; color:#fff;
-  background:linear-gradient(140deg,#1689ff,#0b5ed7 60%,#093f8f); box-shadow:var(--glass-shadow);
+  margin-top:14px; border-radius:26px; padding:20px; color:#fff; position:relative; overflow:hidden;
+  background:
+    radial-gradient(130% 170% at 88% -10%, rgba(110,205,255,.55) 0%, rgba(110,205,255,0) 52%),
+    radial-gradient(rgba(255,255,255,.20) 1.2px, transparent 1.3px),
+    linear-gradient(145deg,#1d94ff 0%,#0d6ae0 55%,#093f8f 100%);
+  background-size:auto, 22px 22px, auto;
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -18px 30px rgba(3,32,84,.28), 0 18px 42px rgba(9,63,143,.38);
 }
-.balance-k{ font-size:13px; font-weight:600; opacity:.8; }
-.balance-v{ font-size:30px; font-weight:800; margin-top:2px; }
+:root[data-theme="light"] .balance-card{ box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -18px 30px rgba(3,32,84,.28), 0 14px 34px rgba(9,63,143,.25); }
+.bc-top{ display:flex; align-items:center; justify-content:space-between; }
+.balance-k{ font-size:12px; font-weight:700; letter-spacing:.02em; color:rgba(255,255,255,.78); }
+.bc-wallet{
+  width:34px; height:34px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,.14); box-shadow:inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.bc-wallet svg{ width:18px; height:18px; }
+.balance-v{ font-size:38px; line-height:1.1; font-weight:800; margin-top:6px; text-shadow:0 2px 14px rgba(3,32,84,.30); }
+.bc-idrow{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.16);
+}
+.bc-idk{ font-size:12px; font-weight:600; color:rgba(255,255,255,.72); }
+.bc-idv{ display:flex; align-items:center; gap:8px; font-size:15px; font-weight:800; }
+.bc-copy{
+  width:32px; height:32px; border-radius:50%; border:none; cursor:pointer; color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,.14); box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+  transition:transform .15s var(--ease-standard);
+}
+.bc-copy:active{ transform:scale(.92); }
+.bc-copy svg{ width:14px; height:14px; }
 .menu-list{ margin-top:14px; background:var(--card-bg); box-shadow:var(--glass-shadow); border-radius:22px; padding:4px 14px; }
 .menu-row{ display:flex; align-items:center; gap:12px; width:100%; background:transparent; border:none; cursor:pointer; color:var(--foreground); padding-block:13px; text-align:start; font-size:16px; font-weight:600; }
 .menu-row + .menu-row{ border-top:1px solid color-mix(in srgb, var(--border) 45%, transparent); }
@@ -721,7 +754,16 @@ h1,h2,h3,p{ margin:0; }
 .menu-row .menu-sub{ display:block; font-size:12px; font-weight:600; color:var(--muted-foreground); margin-top:1px; }
 
 /* balance actions + transactions */
-.balance-actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.balance-actions{ display:flex; gap:8px; margin-top:16px; }
+.balance-actions .btn-act{ min-height:42px; padding:9px 12px; font-size:14px; border-radius:999px; }
+.bc-dep{
+  flex:1.25; background:#fff; color:#0b5ed7; font-weight:800;
+  box-shadow:0 8px 20px rgba(3,32,84,.30), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.bc-glass{
+  flex:1; background:rgba(255,255,255,.14); color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.18);
+}
 .btn-act{
   border:none; cursor:pointer; border-radius:999px; min-height:48px; padding:12px 10px;
   font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px;
@@ -904,7 +946,7 @@ h1,h2,h3,p{ margin:0; }
 .pm-name{ font-size:16px; font-weight:800; }
 .pm-sub{ font-size:12px; color:var(--muted-foreground); font-weight:600; margin-top:1px; }
 .pm-row{ display:flex; align-items:center; gap:10px; width:100%; background:transparent; border:none; cursor:pointer; color:var(--foreground); padding:10px 6px; font-size:14px; font-weight:700; text-align:start; border-radius:12px; }
-.pm-row:hover{ background:color-mix(in srgb, var(--foreground) 6%, transparent); }
+@media (hover:hover) and (pointer:fine){ .pm-row:hover{ background:color-mix(in srgb, var(--foreground) 6%, transparent); } }
 .pm-row svg{ width:17px; height:17px; color:var(--muted-foreground); }
 
 /* live products ticker — moving pills inside the glass header */
@@ -914,7 +956,7 @@ h1,h2,h3,p{ margin:0; }
   mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
 }
 .ticker-track{ display:flex; gap:8px; width:max-content; animation:tickerMove 36s linear infinite; }
-.ticker:hover .ticker-track{ animation-play-state:paused; }
+@media (hover:hover) and (pointer:fine){ .ticker:hover .ticker-track{ animation-play-state:paused; } }
 @keyframes tickerMove{ from{ transform:translateX(0); } to{ transform:translateX(50%); } }
 :root[dir="ltr"] .ticker-track{ animation-name:tickerMoveL; }
 @keyframes tickerMoveL{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
@@ -1414,14 +1456,17 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
       <div class="stat-cell"><div class="stat-v num">$30.00</div><div class="stat-k">إجمالي الشحن</div></div>
     </div>
     <div class="balance-card">
-      <div class="balance-k">رصيد المحفظة المتاح</div>
+      <div class="bc-top">
+        <span class="balance-k">رصيد المحفظة المتاح</span>
+        <span class="bc-wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>
+      </div>
       <div class="balance-v num">$25.00</div>
       <div class="balance-actions">
-        <button class="btn-act primary" data-menu="deposit" style="background:rgba(255,255,255,.18); color:#fff">
+        <button class="btn-act bc-dep" data-menu="deposit">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           شحن الرصيد
         </button>
-        <button class="btn-act muted" data-menu="balance" style="background:rgba(255,255,255,.18); color:#fff">
+        <button class="btn-act bc-glass" data-menu="balance">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           سجل المعاملات
         </button>
@@ -3432,13 +3477,18 @@ function renderBalance(){
   const list = TXNS.filter(t => f === "all" || t.type === f);
   $("#balanceBody").innerHTML = `
     <div class="balance-card" style="margin-top:14px">
-      <div class="balance-k">الرصيد المتاح</div>
+      <div class="bc-top">
+        <span class="balance-k">الرصيد المتاح</span>
+        <span class="bc-wallet">${svgWrap('<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>')}</span>
+      </div>
       <div class="balance-v">${moneySplit(BALANCE)}</div>
-      <div class="meta-row" style="color:#fff; padding-inline:2px"><span style="font-size:13px; font-weight:600; opacity:.85">معرّف الحساب (User ID)</span><span class="num" style="font-weight:800">${state.user.id}</span></div>
+      <div class="bc-idrow">
+        <span class="bc-idk">معرّف الحساب (User ID)</span>
+        <span class="bc-idv"><span class="num">${state.user.id}</span><button class="bc-copy" id="balCopyId" aria-label="نسخ الـ ID">${svgWrap(P.copy)}</button></span>
+      </div>
       <div class="balance-actions">
-        <button class="btn-act primary" data-menu="deposit" style="background:rgba(255,255,255,.18); color:#fff">${svgWrap(P.plus)} شحن الرصيد</button>
-        <button class="btn-act muted" id="balCopyId" style="background:rgba(255,255,255,.18); color:#fff">${svgWrap(P.copy)} نسخ الـ ID</button>
-        <button class="btn-act muted" id="balRefresh" style="background:rgba(255,255,255,.18); color:#fff">${svgWrap(P.clock)} تحديث</button>
+        <button class="btn-act bc-dep" data-menu="deposit">${svgWrap(P.plus)} شحن الرصيد</button>
+        <button class="btn-act bc-glass" id="balRefresh">${svgWrap(P.clock)} تحديث</button>
       </div>
     </div>
     <div id="balUnlinked">${unlinkedBannerHTML()}</div>
