@@ -982,6 +982,11 @@ h1,h2,h3,p{ margin:0; }
   filter:drop-shadow(0 10px 20px rgba(0,0,0,.30));
 }
 .card-art .p-photo{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+/* image products (owner refinement): the image fills the whole art area
+   edge-to-edge and what sits behind it is TRANSPARENT — no backdrop colour,
+   no dot pattern, no frame. Backdrop + emoji is for image-less products only. */
+.card-art.has-photo, .sheet-art.has-photo{ background:transparent !important; }
+.card-art.has-photo::after, .sheet-art.has-photo::after{ display:none; }
 .card.is-out .card-art .p-emoji, .card.is-out .card-art .p-photo{ filter:grayscale(1) brightness(.72); }
 .card.is-out .card-art{ filter:saturate(.35) brightness(.85); }
 .card.is-out .card-name{ color:var(--muted-foreground); }
@@ -1976,7 +1981,7 @@ function cardHTML(p){
     : `<div class="price-row"><button class="btn-unlisted">غير متوفر مؤقتًا</button></div>`;
   const oldLine = p.old ? `<div class="card-old"><span class="old-price num">${money(p.old)}</span><span class="disc-badge">وفّر ${Math.round((1 - p.price/p.old) * 100)}%</span></div>` : "";
   return `<article class="card ${p.listed ? "" : "is-out"}" data-open="${p.id}">
-    <div class="card-art" style="background:${p.grad}">
+    <div class="card-art ${p.img ? "has-photo" : ""}" ${p.img ? "" : `style="background:${p.grad}"`}>
       ${p.badge ? `<span class="card-badge">${p.badge}</span>` : ""}
       ${artHTML(p)}
     </div>
@@ -2264,7 +2269,7 @@ function openProductSheet(p){
     title: p.name,
     sub: `${p.catName} · ${p.sub}`,
     bodyHTML: `
-      <div class="sheet-art" style="background:${p.grad}">${artHTML(p)}</div>
+      <div class="sheet-art ${p.img ? "has-photo" : ""}" ${p.img ? "" : `style="background:${p.grad}"`}>${artHTML(p)}</div>
       <div class="dchips">
         <span class="dchip">${svgWrap('<path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5z"/>')}${p.delivery}</span>
         <span class="dchip">${svgWrap('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}المدة: ${p.dur}</span>
@@ -2656,7 +2661,7 @@ function renderOffer(i){
       <h2 class="banner-title">${o.title}</h2>
       <p class="banner-sub">${o.sub}</p>
     </div>
-    <div class="banner-art" ${sp ? `style="background:${sp.grad}"` : ""}>${sp ? artHTML(sp) : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.2L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.6-.8z"/></svg>`}</div>`;
+    <div class="banner-art" ${sp ? `style="background:${sp.img ? "transparent" : sp.grad}"` : ""}>${sp ? artHTML(sp) : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.2L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.6-.8z"/></svg>`}</div>`;
   $("#bannerDots").innerHTML = OFFERS.map((_, j) => `<button class="${j===i ? "on":""}" data-offer="${j}" aria-label="عرض ${j+1}"></button>`).join("");
   $$("#bannerDots [data-offer]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); renderOffer(+b.dataset.offer); restartOffers(); }));
 }
