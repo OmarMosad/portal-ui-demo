@@ -725,9 +725,29 @@ h1,h2,h3,p{ margin:0; }
 .menu-row + .menu-row{ border-top:1px solid color-mix(in srgb, var(--border) 45%, transparent); }
 .menu-row .row-chev{ margin-inline-start:auto; }
 
+/* ---------- content pages: blog + legal as real reading pages ---------- */
+.blog-grid{ display:grid; grid-template-columns:1fr; gap:14px; margin-top:6px; }
+@media (min-width:720px){ .blog-grid{ grid-template-columns:1fr 1fr; } }
+.blog-card{
+  background:var(--card-bg); box-shadow:var(--glass-shadow); border-radius:22px; overflow:hidden;
+  border:none; cursor:pointer; text-align:start; padding:0; color:var(--foreground); width:100%;
+}
+.blog-cover{ width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:var(--secondary); }
+.blog-card-text{ padding:12px 14px 14px; }
+.blog-card-title{ font-size:16px; font-weight:800; line-height:1.55; }
+.blog-card-ex{ font-size:13px; font-weight:500; color:var(--muted-foreground); line-height:1.7; margin-top:4px; }
+.article-body{ padding-bottom:28px; }
+.article-hero{ width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:22px; display:block; background:var(--secondary); box-shadow:var(--glass-shadow); }
+.article-h{ font-size:23px; font-weight:800; line-height:1.5; margin:16px 0 6px; }
+.article-excerpt{ font-size:15px; font-weight:600; color:var(--muted-foreground); line-height:1.85; }
+.article-body p{ font-size:15px; line-height:1.95; font-weight:500; margin-top:12px; }
+.art-sec{ font-size:18px; font-weight:800; line-height:1.6; margin:22px 0 2px; }
+.legal-sec{ margin-top:20px; }
+.legal-sec h4{ font-size:17px; font-weight:800; line-height:1.6; }
+.legal-sec p{ margin-top:8px; }
+
 /* toast */
-#toast{
-  position:fixed; z-index:120; bottom:calc(var(--safe-bottom) + 96px); left:50%;
+#toast{  position:fixed; z-index:120; bottom:calc(var(--safe-bottom) + 96px); left:50%;
   transform:translate(-50%, 16px); opacity:0; pointer-events:none;
   background-color:var(--glass-tint); color:var(--foreground);
   backdrop-filter:blur(12px) saturate(140%); -webkit-backdrop-filter:blur(12px) saturate(140%);
@@ -4640,7 +4660,19 @@ function renderSwagger(){
       </details>`).join("")}</div>`).join("")}`;
 }
 
-/* ---------------- content pages (§21 — services, blog, legal, category landings) ---------------- */
+/* ---------------- content pages (§21 — services, blog, legal, category landings) ----------------
+   Blog + legal carry the store's REAL published content: covers and article
+   leads from src/blog, full legal texts from src (terms-of-use /
+   privacy-policy / refund-policy), shipped as content-data.json beside this
+   file and fetched lazily on first open (the real build serves the same
+   shape from the blog/legal sources). */
+let CONTENT = null, contentPromise = null;
+function loadContent(){
+  if (CONTENT) return Promise.resolve(CONTENT);
+  if (!contentPromise) contentPromise = fetch("content-data.json").then(r => r.json()).then(j => { CONTENT = j; return j; }).catch(() => null);
+  return contentPromise;
+}
+const LEGAL_KEYS = ["terms", "privacy", "refund"];
 const PAGE_GROUPS = {
   services: { title:"أدلة الخدمات", items:[
     ["إزاي تشتري من Panda Store", "خطوات الشراء من أول اختيار المنتج لحد استلام بيانات التسليم."],
@@ -4672,6 +4704,23 @@ const PAGE_GROUPS = {
 function openPages(group){
   const g = PAGE_GROUPS[group]; if (!g) return;
   $("#pagesTitle").textContent = g.title;
+  if (group === "blog"){
+    $("#pagesBody").innerHTML = `<div class="blog-grid">${Array(4).fill(`<div class="skel"><div class="skel-fill skel-art" style="aspect-ratio:16/9"></div><div class="skel-fill skel-line" style="height:16px; margin:6px 10px 12px"></div></div>`).join("")}</div>`;
+    goPlain("view-pages");
+    loadContent().then(j => {
+      if (!j){ $("#pagesBody").innerHTML = `<p style="padding:16px 0; text-align:center; color:var(--muted-foreground); font-weight:600">تعذّر تحميل المقالات — جرّب تاني</p>`; return; }
+      $("#pagesBody").innerHTML = `<div class="blog-grid">${j.posts.map(p => `
+        <button class="blog-card" data-post="${p.slug}">
+          <img class="blog-cover" src="${p.cover}" alt="" loading="lazy">
+          <span class="blog-card-text" style="display:block">
+            <span class="blog-card-title" style="display:block">${p.title}</span>
+            <span class="blog-card-ex" style="display:block">${p.excerpt}</span>
+          </span>
+        </button>`).join("")}</div>`;
+      $$("[data-post]").forEach(b => b.addEventListener("click", () => openBlogPost(b.dataset.post)));
+    });
+    return;
+  }
   $("#pagesBody").innerHTML = `<div class="link-list">${g.items.map(([title, sub], i) => `
     <button class="menu-row" data-page="${group}:${i}">
       <span class="menu-label">${title}<span class="menu-sub">${sub}</span></span>
@@ -4683,10 +4732,36 @@ function openPages(group){
   </div>` : ""}`;
   $$("[data-page]").forEach(b => b.addEventListener("click", () => {
     const [gk, idx] = b.dataset.page.split(":");
-    openArticle(PAGE_GROUPS[gk].items[+idx], gk);
+    if (gk === "legal") openLegal(LEGAL_KEYS[+idx]);
+    else openArticle(PAGE_GROUPS[gk].items[+idx], gk);
   }));
   $$("[data-pages-go]").forEach(b => b.addEventListener("click", () => openPages(b.dataset.pagesGo)));
   goPlain("view-pages");
+}
+function openBlogPost(slug){
+  const p = CONTENT && CONTENT.posts.find(x => x.slug === slug);
+  if (!p) return;
+  $("#articleTitle").textContent = "المدونة";
+  $("#articleBody").innerHTML = `
+    <img class="article-hero" src="${p.cover}" alt="">
+    <h3 class="article-h">${p.title}</h3>
+    <p class="article-excerpt">${p.excerpt}</p>
+    ${p.lead.map(b => b.t === "h" ? `<h4 class="art-sec">${b.x}</h4>` : `<p>${b.x}</p>`).join("")}
+    <p style="color:var(--muted-foreground); font-weight:600">المقال الكامل بصوره وروابطه الداخلية منشور على مدونة Panda Store وبيتحدث باستمرار.</p>`;
+  $("#articleBack").onclick = () => openPages("blog");
+  goPlain("view-article");
+}
+function openLegal(key){
+  $("#articleTitle").textContent = "الصفحات القانونية";
+  $("#articleBody").innerHTML = `<p style="color:var(--muted-foreground); font-weight:600">جاري التحميل…</p>`;
+  $("#articleBack").onclick = () => openPages("legal");
+  goPlain("view-article");
+  loadContent().then(j => {
+    const page = j && j.legal[key];
+    if (!page){ $("#articleBody").innerHTML = `<p style="color:var(--muted-foreground); font-weight:600">تعذّر تحميل الصفحة — جرّب تاني</p>`; return; }
+    $("#articleBody").innerHTML = `<h3 class="article-h">${page.title}</h3>` + page.sections.map(s => `
+      <section class="legal-sec">${s.h ? `<h4>${s.h}</h4>` : ""}${s.p.map(t => `<p>${t}</p>`).join("")}</section>`).join("");
+  });
 }
 function openArticle([title, sub], group){
   $("#articleTitle").textContent = title;
@@ -4705,6 +4780,8 @@ function renderFootLinks(){
     const k = b.dataset.foot;
     if (k === "blog") openPages("blog");
     else if (k === "services") openPages("services");
+    else if (k === "terms") openLegal("terms");
+    else if (k === "privacy") openLegal("privacy");
     else if (k === "app") toast("رابط تحميل التطبيق هيفتح صفحة التحميل الرسمية");
     else openArticle([b.textContent, "صفحة ثابتة من موقع Panda Store."], "legal");
   }));
