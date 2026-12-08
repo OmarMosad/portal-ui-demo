@@ -164,6 +164,8 @@ h1,h2,h3,p{ margin:0; }
   background:linear-gradient(173deg,#55a9ff,#1689ff); transform:rotate(-3deg);
   box-shadow:inset 0 1px rgba(255,255,255,.35), 0 6px 16px rgba(11,79,179,.35);
 }
+.banner-track{ display:flex; width:100%; height:100%; position:relative; z-index:1; transition:transform .55s cubic-bezier(.32,.72,0,1); }
+.banner-slide{ flex:0 0 100%; height:100%; position:relative; }
 .banner-art{
   position:absolute; inset-inline-end:14px; top:50%; width:74px; height:74px;
   transform:translateY(-50%) rotate(10deg); border-radius:22px; overflow:hidden;
@@ -172,7 +174,7 @@ h1,h2,h3,p{ margin:0; }
   box-shadow:0 10px 24px rgba(0,0,0,.3);
 }
 .banner-art svg{ width:38px; height:38px; }
-.banner-art .p-photo{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.banner-art .p-photo{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
 .banner-art .p-emoji{ width:72%; height:72%; object-fit:contain; position:relative; z-index:1; }
 
 /* ---------- category tabs ---------- */
@@ -550,7 +552,7 @@ h1,h2,h3,p{ margin:0; }
 }
 .sheet-close:active{ transform:scale(.9); transition-duration:.15s; }
 .sheet-close svg{ width:15px; height:15px; }
-.sheet-head{ padding-top:2px; }
+.sheet-head{ padding-top:6px; }
 .sheet-title{ font-size:24px; line-height:32px; font-weight:700; padding-inline-end:34px; }
 .sheet-sub{ font-size:14px; color:var(--muted-foreground); margin-top:3px; font-weight:500; }
 .sheet-body{ display:flex; flex-direction:column; gap:20px; min-width:0; }
@@ -583,6 +585,11 @@ h1,h2,h3,p{ margin:0; }
   background:transparent; border:none; padding:0; color:var(--foreground); text-align:start;
 }
 .opt-row .opt-text{ flex:1; padding-block:12px; }
+/* row-family crush guard (owner headline catch): EVERY text block in a
+   radio/list row flexes and shrinks properly — never crushed into a narrow
+   word-per-line column, in any row component that reuses .opt-text. */
+.opt-text{ flex:1 1 auto; min-width:0; }
+.opt-label, .opt-sub{ white-space:normal; overflow-wrap:break-word; }
 .opt-label{ font-size:17px; line-height:22px; font-weight:600; display:block; }
 .opt-sub{ font-size:13px; color:var(--muted-foreground); display:block; margin-top:1px; }
 .radio{
@@ -832,7 +839,9 @@ h1,h2,h3,p{ margin:0; }
   display:flex; flex-direction:column; gap:14px;
 }
 .auth-logo{ display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; padding-top:8px; }
-.auth-logo .logo-mark{ width:54px; height:54px; border-radius:18px; font-size:26px; }
+/* the REAL Panda Store mascot (preserved source: /img/panda-logo.png) —
+   shown whole at a proper size, contain, never clipped */
+.auth-mascot{ width:92px; height:92px; object-fit:contain; display:block; }
 .seg{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; background:var(--muted); border-radius:999px; padding:4px; }
 .seg button{
   border:none; cursor:pointer; border-radius:999px; padding:9px 4px; background:transparent;
@@ -972,18 +981,20 @@ h1,h2,h3,p{ margin:0; }
 .ticker-label{ display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:var(--muted-foreground); margin-top:10px; }
 .ticker-dot{ width:7px; height:7px; border-radius:50%; background:var(--accent); animation:skelPulse 1.6s ease-in-out infinite; }
 
-/* ---------- preloader (real splash: bg #0b1220 + running-panda scene) ---------- */
+/* ---------- preloader (real splash scene; bg = the site's OWN theme
+   background exactly, so the panda sits on the page colour and the fade
+   into the page has zero colour jump in either theme) ---------- */
 #preloader{
-  position:fixed; inset:0; z-index:200; background:#0b1220;
+  position:fixed; inset:0; z-index:200; background:var(--background); color:var(--foreground);
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
   transition:opacity .45s var(--ease-standard);
 }
 #preloader.done{ opacity:0; pointer-events:none; }
 #preloadAnim{ width:min(320px, 80vw); aspect-ratio:1/1; }
 #preloadAnim canvas, #preloadAnim svg{ width:100% !important; height:100% !important; display:block; }
-.pre-bar{ width:min(240px, 70vw); height:8px; border-radius:999px; background:rgba(255,255,255,.14); overflow:hidden; }
+.pre-bar{ width:min(240px, 70vw); height:8px; border-radius:999px; background:color-mix(in srgb, var(--foreground) 14%, transparent); overflow:hidden; }
 .pre-fill{ height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#1689ff,#35aff1); transition:width .18s linear; }
-.pre-pct{ font-size:13px; font-weight:700; color:rgba(255,255,255,.65); }
+.pre-pct{ font-size:13px; font-weight:700; color:var(--muted-foreground); }
 #preRetry{ display:none; }
 
 /* ---------- offline pill ---------- */
@@ -1508,7 +1519,7 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
 <main class="view" id="view-auth" hidden>
   <div class="page auth-wrap">
     <div class="auth-logo">
-      <div class="logo-mark">P</div>
+      <img class="auth-mascot" src="https://pandastore.app/img/panda-logo.png" alt="Panda Store" width="92" height="92">
       <div class="profile-name">أهلًا بيك في Panda Store</div>
       <div class="profile-id">سجّل دخولك عشان رصيدك وطلباتك يظهروا هنا</div>
     </div>
@@ -2146,6 +2157,24 @@ function toggleCart(id){
    ============================================================ */
 let sheetCleanup = null, sheetGen = 0;
 function openSheet({ title, sub="", bodyHTML, footerHTML="", variant="" }){
+  /* ROOT FIX (owner: "tapping + closes and reopens the sheet"): when a sheet
+     is already open, swap its content IN PLACE — same panel, same overlay,
+     no close/open replay, no animation restart. Only a genuinely new sheet
+     (none open) builds the shell and plays the open animation. */
+  const openPanel = $(".sheet-panel.open", $("#sheetRoot"));
+  if (openPanel){
+    sheetGen++;
+    openPanel.classList.toggle("card", variant === "card");
+    $(".sheet-wrap", $("#sheetRoot")).classList.toggle("card", variant === "card");
+    $(".sheet-head", openPanel).innerHTML = `<h3 class="sheet-title">${title}</h3>${sub ? `<p class="sheet-sub">${sub}</p>` : ""}`;
+    $(".sheet-body", openPanel).innerHTML = bodyHTML;
+    let foot = $(".sheet-footer", openPanel);
+    if (footerHTML){
+      if (!foot){ foot = document.createElement("div"); foot.className = "sheet-footer"; openPanel.appendChild(foot); }
+      foot.innerHTML = footerHTML;
+    } else if (foot) foot.remove();
+    return;
+  }
   closeSheet(true);
   sheetGen++;
   const root = $("#sheetRoot");
@@ -2402,7 +2431,6 @@ function openQuickBuy(p, qty = 1, collected = null){
     sub: "راجع الطلب وادفع من رصيدك",
     bodyHTML: `
       <div class="cart-line">
-        <div class="row-thumb" style="background:${p.grad}">${artThumb(p)}</div>
         <div class="cart-line-text">
           <div class="cart-line-name">${p.name}</div>
           <div class="cart-line-sub">${p.sub} · الكمية ${qty}</div>
@@ -2694,19 +2722,59 @@ const OFFERS = [
   { pill:"جديد", title:"وصلت أدوات الذكاء الاصطناعي", sub:"Claude API وDeepSeek وElevenLabs — رصيد ومفاتيح فورية", cat:"ai", pid:24 },
   { pill:"الأكثر مبيعًا", title:"Canva Pro سنتين بـ $1.00 بس", sub:"تفعيل على إيميلك الشخصي — من أكتر منتجاتنا مبيعًا", cat:"subs", pid:41 },
 ];
-let offerIdx = 0, offerTimer = null;
-function renderOffer(i){
-  offerIdx = i;
-  const o = OFFERS[i];
-  const sp = PRODUCTS.find(x => x.id === o.pid);
-  $("#promoBanner").innerHTML = `
+let offerIdx = 0, offerTimer = null, offersBuilt = false, offerDragged = false;
+function buildOffers(){
+  const banner = $("#promoBanner");
+  if (!banner || offersBuilt) return;
+  offersBuilt = true;
+  banner.innerHTML = `
     <div class="banner-glow"></div><div class="banner-pattern"></div>
-    <div class="banner-text">
-      <span class="banner-pill">${o.pill}</span>
-      <h2 class="banner-title">${o.title}</h2>
-      <p class="banner-sub">${o.sub}</p>
-    </div>
-    <div class="banner-art" ${sp ? `style="background:${sp.img ? "transparent" : sp.grad}"` : ""}>${sp ? artHTML(sp) : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.2L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.6-.8z"/></svg>`}</div>`;
+    <div class="banner-track" id="bannerTrack">${OFFERS.map(o => {
+      const sp = PRODUCTS.find(x => x.id === o.pid);
+      return `<div class="banner-slide">
+        <div class="banner-text">
+          <span class="banner-pill">${o.pill}</span>
+          <h2 class="banner-title">${o.title}</h2>
+          <p class="banner-sub">${o.sub}</p>
+        </div>
+        <div class="banner-art" ${sp ? `style="background:${sp.img ? "transparent" : sp.grad}"` : ""}>${sp ? artHTML(sp) : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.2L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.6-.8z"/></svg>`}</div>
+      </div>`;
+    }).join("")}</div>`;
+  /* swipe rides the same track motion: drag follows the finger, release
+     snaps to the nearest slide with the same easing as auto-rotation. */
+  const track = $("#bannerTrack");
+  let sx = null;
+  banner.addEventListener("pointerdown", e => { sx = e.clientX; offerDragged = false; track.style.transition = "none"; });
+  banner.addEventListener("pointermove", e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) > 6) offerDragged = true;
+    const sign = document.documentElement.dir === "ltr" ? -1 : 1;
+    track.style.transform = `translateX(${sign * offerIdx * banner.clientWidth + dx}px)`;
+  });
+  const endSwipe = e => {
+    if (sx === null) return;
+    const dx = (e.clientX != null ? e.clientX : sx) - sx;
+    sx = null;
+    track.style.transition = "";
+    const sign = document.documentElement.dir === "ltr" ? -1 : 1;
+    const prog = dx * sign;
+    const step = prog > 40 ? 1 : prog < -40 ? -1 : 0;
+    renderOffer((offerIdx + step + OFFERS.length) % OFFERS.length);
+    restartOffers();
+    setTimeout(() => { offerDragged = false; }, 80);
+  };
+  banner.addEventListener("pointerup", endSwipe);
+  banner.addEventListener("pointercancel", endSwipe);
+}
+function renderOffer(i){
+  buildOffers();
+  offerIdx = i;
+  const track = $("#bannerTrack");
+  if (track){
+    const sign = document.documentElement.dir === "ltr" ? -1 : 1;
+    track.style.transform = `translateX(${sign * i * 100}%)`;
+  }
   $("#bannerDots").innerHTML = OFFERS.map((_, j) => `<button class="${j===i ? "on":""}" data-offer="${j}" aria-label="عرض ${j+1}"></button>`).join("");
   $$("#bannerDots [data-offer]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); renderOffer(+b.dataset.offer); restartOffers(); }));
 }
@@ -2714,7 +2782,7 @@ function restartOffers(){
   clearInterval(offerTimer);
   offerTimer = setInterval(() => renderOffer((offerIdx + 1) % OFFERS.length), 5000);
 }
-$("#promoBanner").addEventListener("click", () => { const o = OFFERS[offerIdx]; state.cat = o.cat; renderCats(); renderCatalog(); window.scrollTo({ top: 0, behavior: "smooth" }); toast("اتفتح القسم — العروض شغالة"); });
+$("#promoBanner").addEventListener("click", () => { if (offerDragged) return; const o = OFFERS[offerIdx]; state.cat = o.cat; renderCats(); renderCatalog(); window.scrollTo({ top: 0, behavior: "smooth" }); toast("اتفتح القسم — العروض شغالة"); });
 let searchTimer;
 $("#searchInput").addEventListener("input", e => {
   clearTimeout(searchTimer);
@@ -3543,8 +3611,7 @@ function skeletonizeBalance(){
 function methodRow(m, name){
   return `<button class="opt-row" data-${name}="${m.id}">
     <span class="method-ic">${m.svg}</span>
-    <span class="opt-text"><span class="opt-label">${m.name}</span><span class="opt-sub">${m.sub}</span></span>
-    ${m.note ? `<span class="method-note">${m.note}</span>` : ""}
+    <span class="opt-text"><span class="opt-label">${m.name}</span><span class="opt-sub">${m.sub}</span>${m.note ? `<span class="opt-sub" style="color:var(--accent); font-weight:700">${m.note}</span>` : ""}</span>
     <span class="radio"></span>
   </button>`;
 }
@@ -3563,8 +3630,7 @@ function openDeposit(pick){
         <label>طريقة الإيداع</label>
         <button class="listbox-btn" id="depMethodBtn">
           <span class="method-ic">${m.svg}</span>
-          <span class="opt-text"><span class="opt-label">${m.name}</span><span class="opt-sub">${m.sub}</span></span>
-          ${m.note ? `<span class="method-note">${m.note}</span>` : ""}
+          <span class="opt-text"><span class="opt-label">${m.name}</span><span class="opt-sub">${m.sub}${m.note ? ` · <span style="color:var(--accent); font-weight:700">${m.note}</span>` : ""}</span></span>
           <span class="lb-chev">${svgWrap('<path d="M6 9l6 6 6-6"/>')}</span>
         </button>
       </div>
@@ -3704,8 +3770,29 @@ function openCheckoutSheet(){
     const disc = method.id === "balance" ? sub * RANK_DISC : 0;
     return { sub, disc, total: sub - disc };
   };
-  const render = () => {
+  const billRows = () => {
     const { sub, disc, total } = totals();
+    return `
+      <div class="meta-row"><span class="meta-k">المجموع الفرعي</span><span class="meta-v num">${money(sub)}</span></div>
+      ${disc ? `<div class="meta-row"><span class="meta-k">خصم الرتبة (الدفع من الرصيد · 2%)</span><span class="meta-v num" style="color:var(--accent)">−${money(disc)}</span></div>` : ""}
+      <div class="meta-row"><span class="meta-k">الإجمالي بالدولار</span><span class="meta-v num">${money(total)}</span></div>
+      <div class="meta-row"><span class="meta-k">الإجمالي بالجنيه (تقريبي)</span><span class="meta-v num">≈ ${(total * EGP_RATE).toFixed(2)} ج.م</span></div>
+      ${method.id === "balance" ? `<div class="meta-row"><span class="meta-k">حالة الرصيد</span><span class="meta-v" style="color:${BALANCE >= total ? "var(--accent)" : "var(--destructive)"}">${BALANCE >= total ? `رصيدك كافي — هيتبقى ${money(BALANCE - total)}` : "رصيدك مش كافي للطلب ده"}</span></div>` : ""}`;
+  };
+  /* the sheet is built ONCE; every in-sheet control updates targeted DOM
+     nodes in place (owner: tapping + must never close/reopen the sheet) */
+  const update = () => {
+    const { total } = totals();
+    items.forEach(p => {
+      const qv = $(`[data-qtyval="${p.id}"]`); if (qv) qv.textContent = qtys[p.id];
+      const lp = $(`[data-lineprice="${p.id}"]`); if (lp) lp.textContent = money(p.price * qtys[p.id]);
+    });
+    const bill = $("#coBill"); if (bill) bill.innerHTML = billRows();
+    const hint = $("#coHint"); if (hint) hint.textContent = `${method.fee} · ${method.eta}`;
+    const pay = $("#coPay");
+    if (pay){ pay.textContent = `ادفع ${money(total)}`; pay.disabled = method.id === "balance" && BALANCE < total; }
+  };
+  const build = () => {
     openSheet({
       title: "إتمام الشراء",
       sub: `${items.length} منتج · راجع وادفع`,
@@ -3716,32 +3803,33 @@ function openCheckoutSheet(){
             <div class="cart-line-text"><div class="cart-line-name">${p.name}</div><div class="cart-line-sub">${p.sub}</div></div>
             <div class="qty-step">
               <button class="qty-btn" data-qm="${p.id}" aria-label="أقل">${svgWrap('<path d="M5 12h14"/>')}</button>
-              <span class="qty-val num">${qtys[p.id]}</span>
+              <span class="qty-val num" data-qtyval="${p.id}">${qtys[p.id]}</span>
               <button class="qty-btn" data-qp="${p.id}" aria-label="أكتر">${svgWrap('<path d="M12 5v14M5 12h14"/>')}</button>
             </div>
-            <div class="cart-line-price num">${money(p.price * qtys[p.id])}</div>
+            <div class="cart-line-price num" data-lineprice="${p.id}">${money(p.price * qtys[p.id])}</div>
           </div>`).join("")}</div>
         <div class="field">
           <label>طريقة الدفع</label>
           <button class="listbox-btn" id="coMethodBtn">
-            <span class="method-ic">${method.svg}</span>
-            <span class="opt-text"><span class="opt-label">${method.name}</span><span class="opt-sub">${method.id === "balance" ? `رصيدك المتاح ${money(BALANCE)}` : method.sub}</span></span>
+            <span class="method-ic" id="coMIcon">${method.svg}</span>
+            <span class="opt-text"><span class="opt-label" id="coMName">${method.name}</span><span class="opt-sub" id="coMSub">${method.id === "balance" ? `رصيدك المتاح ${money(BALANCE)}` : method.sub}</span></span>
             <span class="lb-chev">${svgWrap('<path d="M6 9l6 6 6-6"/>')}</span>
           </button>
-          <span class="hint">${method.fee} · ${method.eta}</span>
+          <span class="hint" id="coHint">${method.fee} · ${method.eta}</span>
         </div>
-        <div class="meta-rows">
-          <div class="meta-row"><span class="meta-k">المجموع الفرعي</span><span class="meta-v num">${money(sub)}</span></div>
-          ${disc ? `<div class="meta-row"><span class="meta-k">خصم الرتبة (الدفع من الرصيد · 2%)</span><span class="meta-v num" style="color:var(--accent)">−${money(disc)}</span></div>` : ""}
-          <div class="meta-row"><span class="meta-k">الإجمالي بالدولار</span><span class="meta-v num">${money(total)}</span></div>
-          <div class="meta-row"><span class="meta-k">الإجمالي بالجنيه (تقريبي)</span><span class="meta-v num">≈ ${(total * EGP_RATE).toFixed(2)} ج.م</span></div>
-          ${method.id === "balance" ? `<div class="meta-row"><span class="meta-k">حالة الرصيد</span><span class="meta-v" style="color:${BALANCE >= total ? "var(--accent)" : "var(--destructive)"}">${BALANCE >= total ? `رصيدك كافي — هيتبقى ${money(BALANCE - total)}` : "رصيدك مش كافي للطلب ده"}</span></div>` : ""}
-        </div>`,
-      footerHTML: `<button class="btn-lg primary" id="coPay" ${method.id === "balance" && BALANCE < total ? "disabled" : ""}>ادفع ${money(total)}</button>`,
+        <div class="meta-rows" id="coBill">${billRows()}</div>`,
+      footerHTML: `<button class="btn-lg primary" id="coPay">ادفع ${money(totals().total)}</button>`,
     });
-    $$("[data-qp]").forEach(b => b.addEventListener("click", () => { const p = items.find(x=>x.id===+b.dataset.qp); qtys[p.id] = Math.min(p.stock, qtys[p.id] + 1); render(); }));
-    $$("[data-qm]").forEach(b => b.addEventListener("click", () => { const id = +b.dataset.qm; qtys[id] = Math.max(1, qtys[id] - 1); render(); }));
-    $("#coMethodBtn").addEventListener("click", () => openPayMethodsSheet(method, picked => { method = picked; state.payMethod = picked.id; render(); }));
+    update();
+    $$("[data-qp]").forEach(b => b.addEventListener("click", () => { const p = items.find(x=>x.id===+b.dataset.qp); qtys[p.id] = Math.min(p.stock, qtys[p.id] + 1); update(); }));
+    $$("[data-qm]").forEach(b => b.addEventListener("click", () => { const id = +b.dataset.qm; qtys[id] = Math.max(1, qtys[id] - 1); update(); }));
+    $("#coMethodBtn").addEventListener("click", () => openPayMethodsSheet(method, picked => {
+      method = picked; state.payMethod = picked.id;
+      $("#coMIcon").innerHTML = method.svg;
+      $("#coMName").textContent = method.name;
+      $("#coMSub").textContent = method.id === "balance" ? `رصيدك المتاح ${money(BALANCE)}` : method.sub;
+      update();
+    }));
     const pay = $("#coPay");
     if (pay) pay.addEventListener("click", e => {
       const { total } = totals();
@@ -3765,7 +3853,7 @@ function openCheckoutSheet(){
       }, 900);
     });
   };
-  render();
+  build();
 }
 function openPayMethodsSheet(current, onPick){
   openSheet({
@@ -3774,8 +3862,7 @@ function openPayMethodsSheet(current, onPick){
     bodyHTML: PAY_METHODS.map(m => `
       <button class="opt-row ${current.id===m.id ? "selected":""}" data-paym="${m.id}">
         <span class="method-ic">${m.svg}</span>
-        <span class="opt-text"><span class="opt-label">${m.name}</span><span class="opt-sub">${m.id==="balance" ? `رصيدك المتاح ${money(BALANCE)}` : m.sub}</span></span>
-        <span class="opt-text" style="flex:0 0 auto; text-align:end"><span class="opt-sub">${m.fee}</span><span class="opt-sub">${m.eta}</span></span>
+        <span class="opt-text"><span class="opt-label">${m.name}</span><span class="opt-sub">${m.id==="balance" ? `رصيدك المتاح ${money(BALANCE)}` : m.sub}</span><span class="opt-sub">${m.fee} · ${m.eta}</span></span>
         <span class="radio"></span>
       </button>`).join(""),
   });
@@ -4117,7 +4204,6 @@ function renderAuth(mode, stage){
       <div class="form-err" id="auErr"></div>
       <button class="btn-lg primary" id="auGo">تسجيل الدخول</button>
       <button class="btn-lg muted" id="auTg">${svgWrap(P.tg)} الدخول بـ Telegram</button>
-      <button class="btn-lg muted" id="auLang">${svgWrap(P.globe)} اللغة — العربية</button>
     </div>`;
     $("#auGo").addEventListener("click", () => {
       const em = $("#auEmail").value.trim(), pw = $("#auPass").value;
@@ -4125,7 +4211,6 @@ function renderAuth(mode, stage){
       finishLogin("أهلًا بيك من جديد في Panda Store");
     });
     $("#auTg").addEventListener("click", openTelegramModal);
-    $("#auLang").addEventListener("click", openLangSheet);
   }
   else if (mode === "register" && stage === "otp"){
     F.innerHTML = `<div style="display:flex; flex-direction:column; gap:14px">
