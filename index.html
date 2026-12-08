@@ -18,6 +18,7 @@
   --ease-spring:cubic-bezier(.34,1.56,.64,1);
   --tabbar-height:68px;
   --safe-bottom:env(safe-area-inset-bottom,0px);
+  --tg-safe-top:0px; /* reference token (style.css :root) — 0 outside Telegram */
 }
 :root[data-theme="dark"]{
   --background:#141414; --foreground:#fff;
@@ -48,6 +49,10 @@
   --avatar-ring:#3a3a3a;
   --handle:rgba(255,255,255,.40);
   --sheet-bg:#141414;
+  /* floating-card (modal variant) surface + border — verbatim from the
+     reference bundle: surface bg-[#212020], border-muted #3a3a3a */
+  --sheet-card-bg:#212020;
+  --sheet-card-border:#3a3a3a;
   --cart-pill-bg:#fff; --cart-pill-fg:#000;
   --skel-fill:#3a3a3a;
 }
@@ -79,6 +84,10 @@
   --avatar-ring:#d4d4d8;
   --handle:rgba(0,0,0,.25);
   --sheet-bg:#f2f3f5;
+  /* floating-card light equivalents (reference CSS ships no light theme;
+     demo light token mapping: card surface + border roles) */
+  --sheet-card-bg:#ffffff;
+  --sheet-card-border:#d8d8de;
   --cart-pill-bg:#141414; --cart-pill-fg:#fff;
   --skel-fill:#e0e1e6;
 }
@@ -517,24 +526,40 @@ h1,h2,h3,p{ margin:0; }
 .sheet-panel::-webkit-scrollbar{ display:none; }
 :root[data-theme="light"] .sheet-panel{ box-shadow:0 -18px 55px rgba(15,23,42,.16); }
 /* popup-type content (promos, confirmations, product preview): the
-   REFERENCE modal's exact form (spec §7): centered floating card on the
-   sheet shell — surface = page background token (dark #141414 / light
-   #f2f3f5, i.e. --sheet-bg), inset 22px on all sides, max-width 512,
-   radius 24px on ALL corners, 1px border in the theme border token,
-   detached glass X floating 54px above the card, enter/exit =
-   opacity + scale .95→1 + y 20→0. */
-.sheet-wrap.card{ top:0; align-items:center; padding:22px; box-sizing:border-box; }
+   REFERENCE floating card — values copied VERBATIM from the reference
+   bundle's modal shell (app.js shell component + style.css), no
+   interpretation: bottom-anchored (fixed bottom-0, margin-inline auto,
+   max-width 512), width calc(100% - 16px) → 8px side insets,
+   margin-bottom 8px (mb-2), surface bg-[#212020] (dark; light takes
+   the demo's card-surface token — the reference CSS has no light
+   theme), border-[0.5px] border-muted → 0.5px solid #3a3a3a,
+   squircle-4xl → border-radius 32px (fallback) and, under
+   @supports (corner-shape: squircle), corner-shape:squircle with
+   border-radius 70px — both rules verbatim from style.css.
+   NO box-shadow in the reference: separation is the 0.5px border +
+   the #212020 surface over the blur(16px) + rgba(0,0,0,.30) backdrop.
+   Inner panel: flex column, gap 20px, padding 16px top / 16px sides /
+   calc(safe-bottom + 16px) bottom. Max-height uses the reference
+   with-top-slot formula calc(100vh - (var(--tg-safe-top) + 104px))
+   (the detached glass X rides the shell's top slot, -56px in the
+   reference). Enter/exit (spec §7.2 centered variant): opacity 0→1,
+   scale .95→1, y 20→0 over .3s standard. */
 .sheet-panel.card{
-  background:var(--sheet-bg);
-  border-radius:24px; border:1px solid var(--border);
-  max-height:calc(100vh - 140px); padding:0 16px 22px;
+  width:calc(100% - 16px); margin-bottom:8px;
+  background:var(--sheet-card-bg);
+  border-radius:32px; border:0.5px solid var(--sheet-card-border);
+  max-height:calc(100vh - (var(--tg-safe-top) + 104px));
+  padding:16px 16px calc(var(--safe-bottom) + 16px);
   transform:translateY(20px) scale(.95); opacity:0;
   transition:transform .3s var(--ease-standard), opacity .3s var(--ease-standard);
-  box-shadow:0 24px 60px rgba(0,0,0,.5);
+  box-shadow:none;
 }
-:root[data-theme="light"] .sheet-panel.card{ box-shadow:0 24px 60px rgba(15,23,42,.22); }
+@supports (corner-shape: squircle){
+  .sheet-panel.card{ corner-shape:squircle; border-radius:70px; }
+}
 .sheet-panel.card.open{ transform:none; opacity:1; }
 .sheet-panel.card .sheet-handle-zone{ display:none; }
+.sheet-panel.card .sheet-head{ padding-top:0; }
 .sheet-panel.card .sheet-close{
   top:-54px; inset-inline-end:2px; width:42px; height:42px;
 }
@@ -660,9 +685,13 @@ h1,h2,h3,p{ margin:0; }
 .sheet-art{ width:100%; aspect-ratio:16/10; border-radius:26px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
 .sheet-art::after{ content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.35) 1.2px, transparent 1.3px); background-size:20px 20px; opacity:.18; }
 .sheet-art .card-mono{ font-size:74px; }
-.meta-rows{ display:flex; flex-direction:column; gap:2px; background:var(--secondary); border-radius:20px; padding:6px 14px; }
+/* inner containers (attribute/bill tables): the reference's inner-block
+   treatment — bg-secondary #282727 (spec §7.1) with its own subtle
+   border separation: 0.5px solid border-muted #3a3a3a (the shell's own
+   border value, app.js), radius = --radius 16px (style.css token) */
+.meta-rows{ display:flex; flex-direction:column; gap:2px; background:var(--secondary); border:0.5px solid var(--muted); border-radius:var(--radius); padding:6px 14px; }
 .meta-row{ display:flex; align-items:center; justify-content:space-between; padding-block:10px; font-size:15px; }
-.meta-row + .meta-row{ border-top:1px solid color-mix(in srgb, var(--border) 45%, transparent); }
+.meta-row + .meta-row{ border-top:1px solid var(--muted); }
 .meta-k{ color:var(--muted-foreground); font-weight:600; }
 .meta-v{ font-weight:700; }
 .sheet-price-line{ display:flex; align-items:baseline; gap:8px; }
@@ -1082,7 +1111,7 @@ h1,h2,h3,p{ margin:0; }
 .dchips{ display:flex; flex-wrap:wrap; gap:8px; }
 .dchip{ font-size:12px; font-weight:700; padding:7px 12px; border-radius:999px; background:var(--secondary); color:var(--foreground); box-shadow:var(--glass-shadow); display:flex; gap:6px; align-items:center; }
 .dchip svg{ width:13px; height:13px; color:var(--primary); }
-.details-desc{ font-size:14px; line-height:1.85; font-weight:500; color:var(--foreground); background:var(--secondary); border-radius:20px; padding:14px; }
+.details-desc{ font-size:14px; line-height:1.85; font-weight:500; color:var(--foreground); background:var(--secondary); border:0.5px solid var(--muted); border-radius:var(--radius); padding:14px; }
 
 /* quantity stepper */
 .qty-step{ display:flex; align-items:center; gap:6px; background:var(--input); border-radius:999px; padding:4px; }
