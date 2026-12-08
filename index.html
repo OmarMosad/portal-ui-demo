@@ -668,6 +668,7 @@ h1,h2,h3,p{ margin:0; }
 
 /* profile stats row (inventory §6) */
 .stats-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+.stats-row.four{ grid-template-columns:repeat(4,1fr); }
 .stat-cell{ background:var(--card-bg); box-shadow:var(--glass-shadow); border-radius:20px; padding:13px 8px; text-align:center; }
 .stat-v{ font-size:18px; font-weight:800; }
 .stat-k{ font-size:12px; font-weight:600; color:var(--muted-foreground); margin-top:2px; }
@@ -1056,6 +1057,25 @@ h1,h2,h3,p{ margin:0; }
 }
 .otp-box:focus{ box-shadow:0 0 0 2px var(--primary); }
 .form-err{ font-size:13px; font-weight:700; color:var(--destructive); min-height:18px; }
+
+/* packages wizard (§18 — per-unit data collection, mirrors packages2.js) */
+.wz-unit{ border:1.5px solid var(--border); border-radius:16px; padding:12px 14px; margin-top:12px; }
+.wz-unit-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.wz-unit-title{ font-size:13px; font-weight:800; color:var(--muted-foreground); }
+.wz-cancel{ border:none; background:none; color:var(--destructive); font-size:12.5px; font-weight:800; cursor:pointer; padding:4px 2px; font-family:inherit; }
+.wz-choice{ display:flex; gap:10px; margin-top:8px; }
+.wz-choice button{ flex:1; padding:11px 8px; border-radius:14px; border:1.5px solid var(--border); background:var(--input); color:var(--foreground); font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+.wz-choice button.on{ border-color:var(--primary); background:color-mix(in srgb, var(--primary) 14%, transparent); }
+.wz-choice button.good.on{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); }
+.wz-choice button.bad.on{ border-color:var(--destructive); background:color-mix(in srgb, var(--destructive) 12%, transparent); }
+.wz-err{ font-size:13px; font-weight:700; color:var(--destructive); min-height:18px; margin-top:8px; }
+.field input.invalid{ box-shadow:0 0 0 2px var(--destructive); }
+.wz-note{ font-size:13.5px; line-height:1.9; font-weight:600; }
+.wz-note a{ color:var(--primary); }
+.wz-steps{ display:flex; gap:6px; margin:2px 0 6px; }
+.wz-steps span{ height:4px; flex:1; border-radius:99px; background:var(--muted); }
+.wz-steps span.on{ background:var(--primary); }
+.wz-data-line{ font-size:13px; font-weight:700; word-break:break-all; }
 .tg-widget-box{
   border-radius:20px; padding:22px 16px; text-align:center; background:var(--secondary);
   display:flex; flex-direction:column; align-items:center; gap:12px;
@@ -1558,7 +1578,7 @@ details.fold .fold-body{ margin-top:10px; font-size:13px; line-height:1.8; font-
       <span class="mode-cap">الخدمات</span>
     </button>
     <div class="switcher" id="switcher" data-active="0">
-      <button class="tab-opt is-active" data-tab="0" data-nav="home">
+      <button class="tab-opt is-active" data-tab="0" data-nav="store">
         <span class="swap"><span class="swap-layer">
           <span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l1.5-4h13L20 7"/><path d="M3 7h18v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/><path d="M9.5 21v-6h5v6"/></svg></span>
           <span class="tab-title" data-i18n="navHome">المتجر</span>
@@ -1611,10 +1631,10 @@ const CATS = [
 const EMOJI_CDN = "https://api.pandastore.app/api/store/emoji/";
 const IMG = f => "https://pandastore.app/prodimg/" + f;
 const PRODUCTS = [
-  { id:23,  name:"ChatGPT Plus — شهر",        cat:"subs", catName:"الاشتراكات", sub:"تفعيل على حسابك · شهر كامل", price:5.00, old:9.00, emoji:"5796185041717433060", img:IMG("chatgpt.webp"), stock:52, grad:"linear-gradient(140deg,#10a37f,#0b6e55)", badge:"الأكثر مبيعًا", added:35, dur:"شهر", delivery:"تفعيل على حسابك", desc:"تفعيل ChatGPT Plus على حسابك لمدة شهر كامل — كل مزايا النماذج الأقوى وحدود استخدام أعلى، والتفعيل بيتم بعد الدفع مباشرة." },
+  { id:23,  name:"ChatGPT Plus — شهر",        cat:"subs", collect:"activation", catName:"الاشتراكات", sub:"تفعيل على حسابك · شهر كامل", price:5.00, old:9.00, emoji:"5796185041717433060", img:IMG("chatgpt.webp"), stock:52, grad:"linear-gradient(140deg,#10a37f,#0b6e55)", badge:"الأكثر مبيعًا", added:35, dur:"شهر", delivery:"تفعيل على حسابك", desc:"تفعيل ChatGPT Plus على حسابك لمدة شهر كامل — كل مزايا النماذج الأقوى وحدود استخدام أعلى، والتفعيل بيتم بعد الدفع مباشرة." },
   { id:87,  name:"Netflix 4K Premium — شهر",  cat:"subs", catName:"الاشتراكات", sub:"بروفايل 4K خاص · 25–30 يوم", price:3.50, emoji:"5929302085563588585", img:IMG("netflix.webp"), stock:20, grad:"linear-gradient(140deg,#e50914,#7a0c12)", added:34, dur:"شهر", delivery:"بروفايل خاص", desc:"بروفايل Netflix خاص بجودة 4K لمدة من 25 لـ 30 يوم. فيه ملحوظة مهمة في صفحة المنتج على الموقع — اقراها قبل الشراء." },
-  { id:8,   name:"Canva Pro Admin",           cat:"subs", catName:"الاشتراكات", sub:"حساب أدمن كامل · 500 دعوة", price:9.00, emoji:"5796214303329620386", img:IMG("Canva.webp"), stock:23, grad:"linear-gradient(140deg,#00c4cc,#7d2ae8)", added:33, dur:"حساب دائم", delivery:"حساب كامل على إيميلك", desc:"حساب Canva Pro أدمن كامل بيوصلك على إيميلك — غيّر كلمة المرور وامتلك الحساب بالكامل، والحساب موثّق بالمستندات." },
-  { id:41,  name:"Canva Pro — سنتين",         cat:"subs", catName:"الاشتراكات", sub:"تفعيل على إيميلك · حساب خاص", price:1.00, emoji:"5796214303329620386", img:IMG("Canva.webp"), stock:570, grad:"linear-gradient(140deg,#00c4cc,#7d2ae8)", badge:"عرض خاص", added:32, dur:"سنتين", delivery:"تفعيل على إيميلك", desc:"تفعيل Canva Pro على إيميلك الشخصي لمدة سنتين — حساب خاص بالكامل، والتفعيل بيتم على حسابك انت." },
+  { id:8,   name:"Canva Pro Admin",           cat:"subs", collect:"invite", catName:"الاشتراكات", sub:"حساب أدمن كامل · 500 دعوة", price:9.00, emoji:"5796214303329620386", img:IMG("Canva.webp"), stock:23, grad:"linear-gradient(140deg,#00c4cc,#7d2ae8)", added:33, dur:"حساب دائم", delivery:"حساب كامل على إيميلك", desc:"حساب Canva Pro أدمن كامل بيوصلك على إيميلك — غيّر كلمة المرور وامتلك الحساب بالكامل، والحساب موثّق بالمستندات." },
+  { id:41,  name:"Canva Pro — سنتين",         cat:"subs", collect:"invite", catName:"الاشتراكات", sub:"تفعيل على إيميلك · حساب خاص", price:1.00, emoji:"5796214303329620386", img:IMG("Canva.webp"), stock:570, grad:"linear-gradient(140deg,#00c4cc,#7d2ae8)", badge:"عرض خاص", added:32, dur:"سنتين", delivery:"تفعيل على إيميلك", desc:"تفعيل Canva Pro على إيميلك الشخصي لمدة سنتين — حساب خاص بالكامل، والتفعيل بيتم على حسابك انت." },
   { id:9,   name:"CAPCUT PRO — 6 شهور",       cat:"subs", catName:"الاشتراكات", sub:"حساب خاص · ضمان 3 شهور", price:11.00, old:14.00, emoji:"5364339557712020484", img:IMG("CAPCUT.webp"), stock:9, grad:"linear-gradient(140deg,#3a3a3a,#0f0f0f)", added:31, dur:"6 شهور", delivery:"حساب جاهز", desc:"حساب CapCut Pro خاص لمدة 6 شهور — حساب مستقر جدًا مع ضمان 3 شهور." },
   { id:10,  name:"CapCut Pro — شهر",          cat:"subs", catName:"الاشتراكات", sub:"حساب فريق · لحد جهازين", price:2.50, emoji:"5364339557712020484", img:IMG("CAPCUT.webp"), stock:227, grad:"linear-gradient(140deg,#3a3a3a,#0f0f0f)", added:30, dur:"شهر", delivery:"حساب جاهز", desc:"حساب CapCut Pro (فريق مخصص) لمدة 30 يوم — لحد جهازين وبضمان كامل طول الشهر." },
   { id:3,   name:"Figma Pro Edu — سنتين",     cat:"subs", catName:"الاشتراكات", sub:"خطة Education · حساب مستقر", price:3.00, old:9.00, emoji:"5393312805795407636", img:IMG("Figma1.webp"), stock:2, grad:"linear-gradient(140deg,#1abcfe,#a259ff)", added:29, dur:"سنتين", delivery:"حساب جاهز", desc:"خطة Figma Pro Education لمدة سنتين — حسابات مستقرة بدون مشاكل، والتسليم بصيغة إيميل وكلمة مرور." },
@@ -1829,7 +1849,7 @@ let BALANCE = 25.00;
 const EGP_RATE = 48.5; /* demo reference rate, labelled تقريبي in the UI */
 /* The site's real four sorts (src/index.html) — no invented options */
 const SORTS = [
-  { id:"popular",   label:"الأكثر شهرة",          sub:"الأكثر شراءً وانتشارًا" },
+  { id:"popular",   label:"الأكثر شعبية",          sub:"الأكثر شراءً وانتشارًا" },
   { id:"priceAsc",  label:"السعر: من الأقل للأعلى", sub:"الأرخص أولًا" },
   { id:"priceDesc", label:"السعر: من الأعلى للأقل", sub:"الأغلى أولًا" },
   { id:"new",       label:"الأحدث",               sub:"حسب تاريخ الإضافة" },
@@ -2227,6 +2247,8 @@ function openProductSheet(p){
         <div class="meta-row"><span class="meta-k">التوفر</span>${stockNote(p)}</div>
         <div class="meta-row"><span class="meta-k">السعر</span><span class="meta-v num">${money(p.price)}${p.old ? ` &nbsp;<span class="old-price num">${money(p.old)}</span>` : ""}</span></div>
       </div>
+      ${p.collect ? `<p class="hint">${p.collect === "invite" ? "المنتج ده بيتم تسليمه بدعوة على إيميلك — هنطلب الإيميل لكل قطعة قبل إتمام الشراء." : "المنتج ده بيتفعّل يدويًا على حسابك — هنعديك بخطوات جمع بيانات الحساب قبل إتمام الشراء."}</p>` : ""}
+      ${pkgOfProduct(p.id) ? `<button class="btn-lg muted" id="pPkg" style="margin-top:12px">${svgWrap(P.box)} وفّر أكتر: خدها ضمن «${pkgOfProduct(p.id).name}» — <span class="num">${money(pkgOfProduct(p.id).price)}</span></button>` : ""}
       ${p.listed ? `
       <div class="qty-row">
         <span style="font-size:15px; font-weight:800">الكمية</span>
@@ -2255,6 +2277,8 @@ function openProductSheet(p){
       <div class="meta-row"><span class="meta-k">خصم الرتبة (فضية · 2%)</span><span class="meta-v num" style="color:var(--accent)">−${money(b.disc)}</span></div>
       <div class="meta-row"><span class="meta-k">الإجمالي</span><span class="meta-v num">${money(b.total)}</span></div>
       <div class="meta-row"><span class="meta-k">رصيدك بعد الشراء</span><span class="meta-v num">${money(BALANCE - b.total)}</span></div>`;
+    const pb = $("#pBuy");
+    if (pb) pb.innerHTML = `اشترِ الآن من الرصيد — <span class="num">${money(b.total)}</span>`;
   };
   if (p.listed){
     renderBill();
@@ -2269,6 +2293,8 @@ function openProductSheet(p){
       e.currentTarget.textContent = now ? "في السلة — اضغط للإزالة" : "أضف إلى السلة";
     });
   }
+  const pk = $("#pPkg");
+  if (pk) pk.addEventListener("click", () => { if (requireAuth()) return; openPackageWizard(pkgOfProduct(p.id)); });
   $("#pCopyLink").addEventListener("click", () => copyText(`https://pandastore.app/ar/Product/${p.id}`, "اتنسخ رابط المنتج"));
 }
 
@@ -2286,7 +2312,12 @@ function requireAuth(){
 }
 
 /* ---------------- quick-buy sheet (JS spec §3) ---------------- */
-function openQuickBuy(p, qty = 1){
+function openQuickBuy(p, qty = 1, collected = null){
+  /* collect-flagged products gather their per-unit data first (§18) */
+  if (p.collect && !collected){
+    runDataCollection([{ p, qty }], c => openQuickBuy(p, qty, c[p.id]));
+    return;
+  }
   const sub = p.price * qty, disc = sub * RANK_DISC, total = sub - disc;
   openSheet({
     title: "شراء سريع",
@@ -2301,6 +2332,7 @@ function openQuickBuy(p, qty = 1){
         <div class="cart-line-price num">${money(sub)}</div>
       </div>
       <div class="meta-rows">
+        ${collected ? `<div class="meta-row"><span class="meta-k">${collected.type === "invite" ? "الدعوة هتتبعت على" : "التفعيل على"}</span><span class="meta-v wz-data-line" dir="ltr">${collected.type === "invite" ? collected.emails.join(" · ") : collected.units.map(u => u.email).join(" · ")}</span></div>` : ""}
         <div class="meta-row"><span class="meta-k">رصيدك الحالي</span><span class="meta-v num">${money(BALANCE)}</span></div>
         <div class="meta-row"><span class="meta-k">خصم الرتبة (2%)</span><span class="meta-v num" style="color:var(--accent)">−${money(disc)}</span></div>
         <div class="meta-row"><span class="meta-k">الإجمالي</span><span class="meta-v num">${money(total)}</span></div>
@@ -2323,7 +2355,7 @@ function openQuickBuy(p, qty = 1){
       btn.innerHTML = `${IC.check} تم الشراء بنجاح`;
       BALANCE = +(BALANCE - total).toFixed(2);
       syncBalanceUI();
-      ORDERS.unshift({ name:p.name, ref:"PRD-" + (820 + ORDERS.length), pid:p.id, qty, unit:p.price, price:total, date:"دلوقتي", status:"مكتمل", statusKey:"completed", cls:"st-done", pay:"رصيد المحفظة", delivery:"اتبعت تفاصيل التسليم على حسابك — هتلاقيها في «الأكواد وسجل المشتريات»." });
+      ORDERS.unshift({ name:p.name, ref:"PRD-" + (820 + ORDERS.length), pid:p.id, qty, unit:p.price, price:total, date:"دلوقتي", status:"مكتمل", statusKey:"completed", cls:"st-done", pay:"رصيد المحفظة", delivery: collected ? collectedDelivery({ [p.id]: collected }) : "اتبعت تفاصيل التسليم على حسابك — هتلاقيها في «الأكواد وسجل المشتريات»." });
       renderOrders();
       toast(`مبروك! اتفعّل «${p.name}» في حسابك`);
       setTimeout(()=> closeSheet(), 650);
@@ -2362,6 +2394,8 @@ function openCartSheet(){
         <div class="meta-row"><span class="meta-k">المجموع الفرعي</span><span class="meta-v num">${money(sub)}</span></div>
         <div class="meta-row"><span class="meta-k">خصم الرتبة (2%)</span><span class="meta-v num" style="color:var(--accent)">−${money(disc)}</span></div>
         <div class="meta-row"><span class="meta-k">الإجمالي</span><span class="meta-v num">${money(total)}</span></div>
+        <div class="meta-row"><span class="meta-k">رصيدك الحالي</span><span class="meta-v num">${money(BALANCE)}</span></div>
+        <div class="meta-row"><span class="meta-k">رصيدك بعد الشراء</span><span class="meta-v num">${money(BALANCE - total)}</span></div>
       </div>
       <p class="hint">الإجمالي هيتخصم من رصيد محفظتك لو دفعت من الرصيد — أو اختر «طرق دفع أخرى» للدفع المباشر.</p>` : "")
       : `<p style="color:var(--muted-foreground); font-weight:600; text-align:center; padding:12px 0">ضيف منتجات من المتجر وهتظهر هنا</p>`,
@@ -2502,10 +2536,11 @@ function renderOrders(){
   if (badge){ badge.hidden = pend === 0; badge.textContent = pend; }
   const tools = $("#ordersTools");
   if (tools) tools.innerHTML = `
-    <div class="stats-row">
+    <div class="stats-row four">
       <div class="stat-cell"><div class="stat-v num">${ORDERS.length}</div><div class="stat-k">كل الطلبات</div></div>
       <div class="stat-cell"><div class="stat-v num">${ORDERS.filter(o=>o.statusKey==="completed"||o.statusKey==="delivered").length}</div><div class="stat-k">مكتملة</div></div>
       <div class="stat-cell"><div class="stat-v num">${pend}</div><div class="stat-k">قيد التنفيذ</div></div>
+      <div class="stat-cell"><div class="stat-v num">${money(ORDERS.filter(o=>o.statusKey==="completed"||o.statusKey==="delivered").reduce((s,o)=>s+o.price,0))}</div><div class="stat-k">إجمالي المشتريات</div></div>
     </div>
     <div class="track-box">
       <div style="font-size:15px; font-weight:800">تتبع طلب برقمه</div>
@@ -2669,7 +2704,7 @@ const PROFILE_MENU = [
   { key:"orders",   label:"طلباتي",                 sub:"تابع حالة طلباتك وتسليمها",        icon:P.doc,   grad:"linear-gradient(140deg,#1689ff,#0b5ed7)" },
   { key:"codes",    label:"الأكواد وسجل المشتريات",  sub:"بيانات التسليم والأكواد الجاهزة",    icon:P.key,   grad:"linear-gradient(140deg,#f5a623,#a35b00)" },
   { key:"referral", label:"الإحالات والأرباح",       sub:"عمولة 15% من ربح المتجر",           icon:P.users, grad:"linear-gradient(140deg,#af51de,#7d2ae8)" },
-  { key:"packages", label:"الباقات",                sub:"باقات تيليجرام والنجوم الجاهزة",     icon:P.box,   grad:"linear-gradient(140deg,#00c4cc,#0f6fb8)" },
+  { key:"packages", label:"الباقات",                sub:"باقات بيانات وتفعيل + باقات تيليجرام", icon:P.box,   grad:"linear-gradient(140deg,#00c4cc,#0f6fb8)" },
   { key:"linktg",   label:"ربط حساب تيليجرام",       sub:"اربط حسابك للباقات وتنبيهات الطلبات", icon:P.tg,  grad:"linear-gradient(140deg,#2aabee,#0f6fb8)" },
   { key:"api",      label:"بوابة المطورين (API)",    sub:"مفاتيح API وطلباتك والويبهوك",       icon:P.code,  grad:"linear-gradient(140deg,#4a4a52,#101014)" },
   { key:"docs",     label:"التوثيق والأدلة",         sub:"أدلة الشراء والشحن واستخدام الـ API", icon:P.doc,  grad:"linear-gradient(140deg,#26a17b,#0f5c46)" },
@@ -2679,7 +2714,8 @@ const PROFILE_MENU = [
   { key:"accent",   label:"لون المتجر",             sub:"غيّر لون التمييز على مزاجك",         icon:P.moon,  grad:"linear-gradient(140deg,#af51de,#1881ED)" },
   { key:"theme",    label:"المظهر",                 sub:"الوضع الليلي / النهاري",             icon:P.moon,  grad:"linear-gradient(140deg,#5a5a72,#23232e)" },
   { key:"admin",    label:"لوحة الإدارة",           sub:"للأدمن — إدارة المتجر والطلبات",      icon:P.key,   grad:"linear-gradient(140deg,#3a3a3c,#101014)" },
-  { key:"support",  label:"الدعم الفني",            sub:"كلمنا في أي وقت — الرد سريع",        icon:P.head,  grad:"linear-gradient(140deg,#2aabee,#0f6fb8)" },
+  { key:"support",  label:"الدعم الفني",            sub:"@OmarPanda — كلمنا مباشرة في أي وقت", icon:P.head,  grad:"linear-gradient(140deg,#2aabee,#0f6fb8)" },
+  { key:"bot",      label:"افتح بوت المتجر",        sub:"@PandaStoreApp — نفس حسابك ورصيدك",    icon:P.tg,    grad:"linear-gradient(140deg,#2aabee,#0f6fb8)" },
   { key:"terms",    label:"شروط الاستخدام",         sub:"قواعد الشراء والتسليم والاسترداد",   icon:P.doc,   grad:"linear-gradient(140deg,#8e8e93,#3a3a3c)" },
   { key:"logout",   label:"تسجيل الخروج",           sub:"الخروج من الحساب التجريبي",          icon:P.out,   grad:"linear-gradient(140deg,#df494d,#8f1d20)" },
 ];
@@ -2717,6 +2753,23 @@ function renderProfileExtras(){
   const ro = $("#refBlockOpen");
   if (ro) ro.addEventListener("click", () => openReferralSheet());
 }
+/* support sheet — direct @OmarPanda contact row */
+function openSupportSheet(){
+  openSheet({
+    title: "الدعم الفني",
+    sub: "كلمنا وهنرد عليك في أسرع وقت",
+    bodyHTML: `
+      <div class="cart-line">
+        <div class="row-thumb" style="background:linear-gradient(140deg,#2aabee,#0f6fb8)">${svgWrap(P.head)}</div>
+        <div class="cart-line-text"><div class="cart-line-name">الدعم المباشر — عمر</div><div class="cart-line-sub">@OmarPanda</div></div>
+        <button class="btn-lg primary" style="width:auto; min-height:44px; padding-inline:16px" id="supCopy">نسخ</button>
+      </div>
+      <p class="hint">ابعت مشكلتك أو رقم طلبك لعمر على تيليجرام مباشرة، أو كلمنا من بوت الدعم PandaCall — الرد بيكون سريع في أوقات العمل.</p>`,
+    footerHTML: `<button class="btn-lg primary" id="supBot">${svgWrap(P.tg)} افتح بوت الدعم PandaCall</button>`,
+  });
+  $("#supCopy").addEventListener("click", () => copyText("@OmarPanda", "اتنسخ اسم مستخدم الدعم"));
+  $("#supBot").addEventListener("click", () => toast("هيتفتح بوت الدعم @PandaCall_Bot على تيليجرام"));
+}
 function handleMenu(key){
   if (key === "orders") switchTab(1);
   else if (key === "balance") switchTab(2);
@@ -2734,25 +2787,302 @@ function handleMenu(key){
   else if (key === "terms") openTermsSheet();
   else if (key === "theme") $("#themeToggle").click();
   else if (key === "admin") toast("لوحة الإدارة بتتفتح من حساب الأدمن على الموقع");
-  else if (key === "support") toast("الدعم بيرد عليك من بوت PandaCall — ابعت مشكلتك وهنساعدك");
+  else if (key === "support") openSupportSheet();
+  else if (key === "bot") toast("هيتفتح بوت المتجر @PandaStoreApp على تيليجرام — نفس حسابك ورصيدك");
   else if (key === "logout"){ state.guest = true; renderGreet(); syncSessionUI(); goPlain("view-auth"); toast("اتسجل خروجك — أهلًا بيك في أي وقت"); }
 }
 
-/* packages (§18 — Telegram bundles as purchasable package cards) */
+/* ============================================================
+   Packages (§18 — per-unit data collection, mirroring packages2.js)
+   Products flagged collect:"invite" are delivered by email invitation —
+   one email per unit, each unit with its own cancel that aborts the
+   whole purchase. Products flagged collect:"activation" run the
+   stepped activation flow: consent → per-unit pre-check questions
+   (any «نعم» → fail text + fresh-account restart) → per-unit data
+   (email, password, 8-digit backup code or the verification-off
+   marker). Packages collect every unit's data before the order lands.
+   ============================================================ */
+const PACKAGES = [
+  { id:"pkg_1", name:"باقة التفعيل والدعوات", sub:"ChatGPT Plus شهر + Canva Pro سنتين — على حساباتك", price:5.50,
+    grad:"linear-gradient(140deg,#10a37f,#7d2ae8)",
+    items:[{ pid:23, qty:1 }, { pid:41, qty:1 }] },
+  { id:"pkg_2", name:"باقة Canva العائلية", sub:"Canva Pro سنتين لإيميلين + حساب Canva Pro Admin", price:10.00,
+    grad:"linear-gradient(140deg,#00c4cc,#0f6fb8)",
+    items:[{ pid:41, qty:2 }, { pid:8, qty:1 }] },
+];
+const ACT_OFF_MARKER = "التحقق موقوف";
+const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
+function pkgItemsTotal(pkg){ return pkg.items.reduce((s, it) => s + PRODUCTS.find(p => p.id === it.pid).price * it.qty, 0); }
+function pkgOfProduct(pid){ return PACKAGES.find(pkg => pkg.items.some(it => it.pid === pid)); }
+function collectedDelivery(collected){
+  const lines = [];
+  Object.entries(collected).forEach(([pid, c]) => {
+    const p = PRODUCTS.find(x => x.id === +pid);
+    if (c.type === "invite") c.emails.forEach((em, i) => lines.push(`دعوة «${p.name}»${c.emails.length > 1 ? ` (قطعة ${i + 1})` : ""} هتتبعت على: ${em}`));
+    else c.units.forEach((u, i) => lines.push(`بيانات تفعيل «${p.name}»${c.units.length > 1 ? ` (قطعة ${i + 1})` : ""}: ${u.email} | كلمة السر: •••••• | ${u.mode === "off" ? ACT_OFF_MARKER : "رمز احتياطي: " + u.code}`));
+  });
+  return lines.join("\n");
+}
+
+/* Runs collection for tasks = [{p, qty}] in order, then calls
+   onDone(collected). Cancelling any step aborts the whole purchase. */
+function runDataCollection(tasks, onDone){
+  const collected = {};
+  let ti = 0;
+  const abort = () => { closeSheet(); toast("اتلغى إدخال البيانات — الطلب ما اتنفذش ومفيش حاجة اتخصمت"); };
+  const stepsBar = () => tasks.length > 1 ? `<div class="wz-steps">${tasks.map((_, i) => `<span class="${i < ti ? "on" : ""}"></span>`).join("")}</div>` : "";
+  function next(){
+    if (ti >= tasks.length){ onDone(collected); return; }
+    const t = tasks[ti];
+    if (t.p.collect === "invite") inviteStep(t);
+    else activationConsent(t);
+  }
+  /* — invite: one email per unit, per-unit errors + per-unit cancel — */
+  function inviteStep(t){
+    const units = Array.from({ length:t.qty }, () => "");
+    openSheet({
+      title: "بيانات الدعوة",
+      sub: `المنتج «${t.p.name}» بيتم تسليمه عن طريق دعوة بريد إلكتروني`,
+      bodyHTML: stepsBar() + units.map((_, u) => `
+        <div class="wz-unit">
+          <div class="wz-unit-head"><span class="wz-unit-title">القطعة ${u + 1} من ${t.qty} — ${t.p.name}</span><button class="wz-cancel" data-wz-cancel>إلغاء</button></div>
+          <div class="field" style="margin-top:8px"><label>البريد اللي هتوصلك عليه الدعوة</label><input type="email" data-wz-email="${u}" placeholder="email@example.com" dir="ltr" style="text-align:left"></div>
+          <div class="wz-err" data-wz-err="${u}"></div>
+        </div>`).join(""),
+      footerHTML: `<button class="btn-lg primary" id="wzNext">متابعة</button>
+                   <button class="btn-lg muted" id="wzAbort">إلغاء الشراء</button>`,
+    });
+    $$("[data-wz-cancel]").forEach(b => b.addEventListener("click", abort));
+    $("#wzAbort").addEventListener("click", abort);
+    $("#wzNext").addEventListener("click", () => {
+      let okAll = true;
+      units.forEach((_, u) => {
+        const inp = $(`[data-wz-email="${u}"]`), err = $(`[data-wz-err="${u}"]`);
+        const v = inp.value.trim().toLowerCase();
+        units[u] = v;
+        const bad = !validEmail(v);
+        inp.classList.toggle("invalid", bad);
+        err.textContent = bad ? "من فضلك أدخل بريدًا إلكترونيًا صحيحًا." : "";
+        if (bad) okAll = false;
+      });
+      if (!okAll) return;
+      collected[t.p.id] = { type:"invite", emails:units.slice() };
+      ti++; next();
+    });
+  }
+  /* — activation: consent → questions → fail/restart → per-unit data — */
+  function activationConsent(t){
+    openSheet({
+      title: t.p.name,
+      sub: "تفعيل يدوي على حسابك — اقرأ قبل ما تكمل",
+      bodyHTML: stepsBar() + `
+        <p class="wz-note"><b>مهم — اقرأ قبل الدفع:</b> المنتج ده بيتم تفعيله يدويًا بأن فريقنا <b>يسجّل الدخول على الحساب اللي هتبعته</b> ويفعّل الاشتراك عليه. البيانات اللي هتبعتها (الإيميل وكلمة السر، ومعاهم رمز أمان احتياطي أو إيقاف التحقق بخطوتين) بتتستخدم <b>لغرض التفعيل فقط</b>. <b>ومتابعتك الشراء معناها موافقتك على تسجيل فريقنا الدخول لحسابك لغرض التفعيل.</b></p>`,
+      footerHTML: `<button class="btn-lg primary" id="wzAgree" style="background:var(--accent); color:#04120a">أوافق على تسجيل الدخول لحسابي للتفعيل</button>
+                   <button class="btn-lg muted" id="wzAbort">إلغاء</button>`,
+    });
+    $("#wzAbort").addEventListener("click", abort);
+    $("#wzAgree").addEventListener("click", () => activationUnit(t, 0, []));
+  }
+  function activationUnit(t, ui, units){
+    let q1 = null, q2 = null;
+    const ask = () => {
+      openSheet({
+        title: t.p.name,
+        sub: t.qty > 1 ? `القطعة ${ui + 1} من ${t.qty} — أسئلة تأكيد سريعة` : "أسئلة تأكيد سريعة",
+        bodyHTML: stepsBar() + `
+          <p class="wz-note">قبل ما تبعت بيانات الحساب، سؤالين سريعين عشان نتأكد إن الحساب ينفع للعرض:</p>
+          <div class="wz-unit">
+            <div class="wz-unit-title">١) هل فعّلت أي خطة مدفوعة على الحساب ده قبل كده؟</div>
+            <div class="wz-choice"><button data-q="1" data-v="yes" class="bad">نعم</button><button data-q="1" data-v="no" class="good">لا</button></div>
+          </div>
+          <div class="wz-unit">
+            <div class="wz-unit-title">٢) هل ضفت أي فيزا أو وسيلة دفع على الحساب ده قبل كده؟</div>
+            <div class="wz-choice"><button data-q="2" data-v="yes" class="bad">نعم</button><button data-q="2" data-v="no" class="good">لا</button></div>
+          </div>
+          <div class="wz-err" id="wzQErr"></div>`,
+        footerHTML: `<button class="btn-lg primary" id="wzQNext">متابعة</button>
+                     <button class="btn-lg muted" id="wzAbort">إلغاء</button>`,
+      });
+      $("#wzAbort").addEventListener("click", abort);
+      if (q1) $$(`[data-q="1"][data-v="${q1}"]`).forEach(b => b.classList.add("on"));
+      if (q2) $$(`[data-q="2"][data-v="${q2}"]`).forEach(b => b.classList.add("on"));
+      $$("[data-q]").forEach(b => b.addEventListener("click", () => {
+        const q = +b.dataset.q;
+        if (q === 1) q1 = b.dataset.v; else q2 = b.dataset.v;
+        $$(`[data-q="${q}"]`).forEach(x => x.classList.toggle("on", x === b));
+      }));
+      $("#wzQNext").addEventListener("click", () => {
+        if (!q1 || !q2){ $("#wzQErr").textContent = "جاوب على السؤالين الأول."; return; }
+        if (q1 === "yes" || q2 === "yes") return failStep();
+        dataStep();
+      });
+    };
+    const failStep = () => {
+      openSheet({
+        title: t.p.name,
+        sub: "الحساب ده مش هينفع للعرض",
+        bodyHTML: stepsBar() + `<p class="wz-note">الحساب ده مش هينفع للعرض — العرض بيشتغل على حسابات جديدة بس. اعمل حساب جديد خالص — مفيهوش أي خطة اتفعّلت قبل كده ولا أي فيزا اتضافت — وبعدين دوس الزر اللي تحت وابعت بياناته. طلبك محفوظ ومش هيتلغي.</p>`,
+        footerHTML: `<button class="btn-lg primary" id="wzNewAcc" style="background:var(--accent); color:#04120a">عملت حساب جديد</button>
+                     <button class="btn-lg muted" id="wzAbort">إلغاء</button>`,
+      });
+      $("#wzAbort").addEventListener("click", abort);
+      $("#wzNewAcc").addEventListener("click", () => { q1 = q2 = null; ask(); });
+    };
+    const dataStep = () => {
+      openSheet({
+        title: t.p.name,
+        sub: (t.qty > 1 ? `القطعة ${ui + 1} من ${t.qty} — ` : "") + "تمام، الحساب ده ينفع — ابعت البيانات على طول:",
+        bodyHTML: stepsBar() + `
+          <div class="field"><label>ابعت الإيميل اللي هنفعّل عليه</label><input type="email" id="wzEmail" placeholder="email@example.com" dir="ltr" style="text-align:left"></div>
+          <div class="field" style="margin-top:10px"><label>ابعت كلمة سر الإيميل ده</label><input type="password" id="wzPass" dir="ltr" style="text-align:left"></div>
+          <p class="wz-note" style="margin-top:12px"><b>آخر خطوة — التحقق بخطوتين:</b><br>افتح اللينك ده وسجّل دخول <b>بنفس الحساب اللي هنفعّل عليه</b>:<br><a href="https://g.co/2sv" target="_blank" rel="noopener">https://g.co/2sv</a><br><b>اختار واحدة من الاتنين:</b><br>• <b>الأسهل:</b> وقّف «التحقق بخطوتين» من الصفحة دي، وبعدين دوس زرار «وقّفت التحقق» اللي تحت.<br>• <b>أو:</b> انزل لـ«الرموز الاحتياطية» ودوس «الحصول على الرموز الاحتياطية»، وخد <b>رمز من ٨ أرقام</b> وابعته هنا زي ما هو.<br><b>اتأكد إن انت بتجيب نفس الرمز لنفس البريد اللي عاوز تفعّل عليه</b></p>
+          <div class="wz-choice">
+            <button id="wzModeCode">عندي رمز أمان احتياطي</button>
+            <button id="wzModeOff">وقّفت التحقق بخطوتين</button>
+          </div>
+          <div class="field" id="wzCodeWrap" style="margin-top:10px; display:none"><label>رمز الأمان الاحتياطي</label><input type="text" id="wzCode" inputmode="numeric" placeholder="رمز من ٨ أرقام" dir="ltr" style="text-align:left"></div>
+          <div class="wz-err" id="wzErr"></div>`,
+        footerHTML: `<button class="btn-lg primary" id="wzDone">${ui < t.qty - 1 ? "حفظ ومتابعة للقطعة اللي بعدها" : "حفظ البيانات"}</button>
+                     <button class="btn-lg muted" id="wzBack">رجوع</button>
+                     <button class="btn-lg muted" id="wzAbort">إلغاء</button>`,
+      });
+      let mode = "";
+      const setMode = m => {
+        mode = m;
+        $("#wzModeCode").classList.toggle("on", m === "code");
+        $("#wzModeOff").classList.toggle("on", m === "off");
+        $("#wzCodeWrap").style.display = m === "code" ? "" : "none";
+      };
+      $("#wzModeCode").addEventListener("click", () => setMode("code"));
+      $("#wzModeOff").addEventListener("click", () => setMode("off"));
+      $("#wzAbort").addEventListener("click", abort);
+      $("#wzBack").addEventListener("click", ask);
+      $("#wzDone").addEventListener("click", () => {
+        const email = $("#wzEmail").value.trim().toLowerCase();
+        const password = $("#wzPass").value;
+        const codeEl = $("#wzCode");
+        const code = codeEl ? codeEl.value.replace(/[\s\-]/g, "") : "";
+        const err = $("#wzErr");
+        $("#wzEmail").classList.remove("invalid"); $("#wzPass").classList.remove("invalid");
+        if (codeEl) codeEl.classList.remove("invalid");
+        if (!validEmail(email)){ err.textContent = "الإيميل ده مش واضح. ابعت الإيميل اللي هنفعّل عليه"; $("#wzEmail").classList.add("invalid"); return; }
+        if (!password.trim()){ err.textContent = "ابعت كلمة سر الإيميل ده"; $("#wzPass").classList.add("invalid"); return; }
+        if (mode !== "code" && mode !== "off"){ err.textContent = "اختار واحدة من الاتنين: رمز أمان احتياطي أو إيقاف التحقق بخطوتين."; return; }
+        if (mode === "code" && !/^\d{8}$/.test(code)){ err.textContent = "ده مش رمز أمان صحيح."; codeEl.classList.add("invalid"); return; }
+        units.push({ email, password, mode, code: mode === "code" ? code : "" });
+        if (ui < t.qty - 1) activationUnit(t, ui + 1, units);
+        else {
+          collected[t.p.id] = { type:"activation", units, lines: units.map(u => `${u.email} | ${u.password} | ${u.mode === "off" ? ACT_OFF_MARKER : u.code}`) };
+          ti++; next();
+        }
+      });
+    };
+    ask();
+  }
+  next();
+}
+
+/* The package wizard: contents → per-unit collection → review → order */
+function openPackageWizard(pkg){
+  if (requireAuth()) return;
+  const itemsTotal = pkgItemsTotal(pkg);
+  const tasks = pkg.items
+    .map(it => ({ p: PRODUCTS.find(x => x.id === it.pid), qty: it.qty }))
+    .filter(t => t.p && t.p.collect);
+  openSheet({
+    title: pkg.name,
+    sub: "باقة منتجات — بعضها بيحتاج بيانات منك قبل التنفيذ",
+    bodyHTML: `
+      ${pkg.items.map(it => { const p = PRODUCTS.find(x => x.id === it.pid); return `
+      <div class="cart-line">
+        <div class="row-thumb" style="background:${p.grad}">${artThumb(p)}</div>
+        <div class="cart-line-text"><div class="cart-line-name">${p.name} × ${it.qty}</div><div class="cart-line-sub">${p.collect === "invite" ? "تسليم بدعوة على إيميلك — هنطلب الإيميل لكل قطعة" : p.collect === "activation" ? "تفعيل على حسابك — هنطلب بيانات الحساب لكل قطعة" : p.sub}</div></div>
+        <div class="cart-line-price num">${money(p.price * it.qty)}</div>
+      </div>`; }).join("")}
+      <div class="meta-rows">
+        <div class="meta-row"><span class="meta-k">قيمة المنتجات لوحدها</span><span class="meta-v num">${money(itemsTotal)}</span></div>
+        <div class="meta-row"><span class="meta-k">سعر الباقة</span><span class="meta-v num">${money(pkg.price)}</span></div>
+        <div class="meta-row"><span class="meta-k">توفيرك</span><span class="meta-v num" style="color:var(--accent)">${money(itemsTotal - pkg.price)}</span></div>
+      </div>
+      <p class="hint">هنعدي معاك خطوة خطوة: كل منتج محتاج بيانات هنطلبها لكل قطعة، وبعدها تراجع الطلب وتأكد الشراء — إلغاء أي خطوة بيلغي الشراء كله ومش هيتخصم حاجة.</p>`,
+    footerHTML: `<button class="btn-lg primary" id="pkgStart">ابدأ إدخال البيانات</button>`,
+  });
+  $("#pkgStart").addEventListener("click", () => {
+    if (!tasks.length) return reviewStep({});
+    runDataCollection(tasks, collected => reviewStep(collected));
+  });
+  function reviewStep(collected){
+    const disc = pkg.price * RANK_DISC, total = pkg.price - disc;
+    openSheet({
+      title: "مراجعة طلب الباقة",
+      sub: pkg.name,
+      bodyHTML: `
+        ${Object.keys(collected).length ? `<div class="meta-rows">${Object.entries(collected).map(([pid, c]) => {
+          const p = PRODUCTS.find(x => x.id === +pid);
+          if (c.type === "invite") return c.emails.map((em, i) => `<div class="meta-row"><span class="meta-k">دعوة ${p.name}${c.emails.length > 1 ? ` — قطعة ${i + 1}` : ""}</span><span class="meta-v wz-data-line" dir="ltr">${em}</span></div>`).join("");
+          return c.units.map((u, i) => `<div class="meta-row"><span class="meta-k">تفعيل ${p.name}${c.units.length > 1 ? ` — قطعة ${i + 1}` : ""}</span><span class="meta-v wz-data-line" dir="ltr">${u.email} · ${u.mode === "off" ? ACT_OFF_MARKER : "رمز: " + u.code}</span></div>`).join("");
+        }).join("")}</div>` : ""}
+        <div class="meta-rows">
+          <div class="meta-row"><span class="meta-k">سعر الباقة</span><span class="meta-v num">${money(pkg.price)}</span></div>
+          <div class="meta-row"><span class="meta-k">خصم الرتبة (2%)</span><span class="meta-v num" style="color:var(--accent)">−${money(disc)}</span></div>
+          <div class="meta-row"><span class="meta-k">الإجمالي</span><span class="meta-v num">${money(total)}</span></div>
+          <div class="meta-row"><span class="meta-k">رصيدك بعد الشراء</span><span class="meta-v num">${money(BALANCE - total)}</span></div>
+        </div>
+        ${BALANCE < total ? `<p class="warn-line">رصيدك مش كافي لإتمام شراء الباقة — اشحن رصيدك الأول.</p>` : ""}`,
+      footerHTML: BALANCE >= total
+        ? `<button class="btn-lg primary" id="pkgSubmit">تأكيد شراء الباقة — <span class="num">${money(total)}</span></button>`
+        : `<button class="btn-lg primary" id="pkgTopup">اشحن رصيدك</button>`,
+    });
+    const tp = $("#pkgTopup"); if (tp) tp.addEventListener("click", () => openDeposit());
+    const sb = $("#pkgSubmit");
+    if (sb) sb.addEventListener("click", e => {
+      const btn = e.currentTarget; btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> جاري تنفيذ الطلب…`;
+      setTimeout(() => {
+        BALANCE = +(BALANCE - total).toFixed(2); syncBalanceUI();
+        ORDERS.unshift({ name: pkg.name, ref: "PRD-" + (820 + ORDERS.length), pid: 0, qty: 1, unit: pkg.price, price: total, date: "دلوقتي", status: "قيد التنفيذ", statusKey: "processing", cls: "st-prog", pay: "رصيد المحفظة", delivery: collectedDelivery(collected) || "طلب باقة — التنفيذ بدأ وهيوصلك التأكيد على حسابك." });
+        renderOrders();
+        openSheet({
+          title: "اتنفذ طلب الباقة",
+          bodyHTML: `<div class="success-hero"><span class="success-ring">${IC.check}</span><h3 style="font-size:20px; font-weight:800">مبروك! باقتك بقت قيد التنفيذ</h3><p style="color:var(--muted-foreground); font-weight:600">البيانات اللي دخلتها وصلت لفريق التنفيذ — الدعوات والتفعيلات هتتم على بياناتك، وتقدر تتابع الحالة من طلباتك.</p></div>`,
+          footerHTML: `<button class="btn-lg primary" id="pkgOrders">شوف طلباتي</button>`,
+        });
+        $("#pkgOrders").addEventListener("click", () => { closeSheet(); switchTab(1); });
+      }, 900);
+    });
+  }
+}
+
+/* packages sheet (§18 — data-collection packages first, Telegram bundles below) */
 function openPackagesSheet(){
   const packs = PRODUCTS.filter(p => p.cat === "telegram");
   openSheet({
     title: "الباقات",
-    sub: "باقات تيليجرام بريميوم والنجوم — تفعيل فوري على حسابك",
-    bodyHTML: packs.map(p => `
+    sub: "باقات بيانات وتفعيل بسعر أوفر — وباقات تيليجرام الجاهزة",
+    bodyHTML: `
+      <div style="font-size:15px; font-weight:800; margin-bottom:2px">باقات البيانات والتفعيل</div>
+      ${PACKAGES.map(pkg => `
+      <div class="cart-line">
+        <div class="row-thumb" style="background:${pkg.grad}">${artThumb(PRODUCTS.find(x => x.id === pkg.items[0].pid))}</div>
+        <div class="cart-line-text"><div class="cart-line-name">${pkg.name}</div><div class="cart-line-sub">${pkg.sub}</div></div>
+        <div style="text-align:end"><div class="cart-line-price num">${money(pkg.price)}</div><div class="old-price num" style="font-size:12px">${money(pkgItemsTotal(pkg))}</div></div>
+        <button class="btn-lg primary" style="width:auto; min-height:44px; padding-inline:16px" data-pkgwiz="${pkg.id}">اشترِ</button>
+      </div>`).join("")}
+      <p class="hint">باقات البيانات دي فيها منتجات بتتسلم بدعوات على إيميلك أو بتتفعّل على حسابك — الشراء بيعديك على معالج إدخال بيانات لكل قطعة قبل التنفيذ.</p>
+      <div style="font-size:15px; font-weight:800; margin:16px 0 2px">باقات تيليجرام</div>
+      ${packs.map(p => `
       <div class="cart-line">
         <div class="row-thumb" style="background:${p.grad}">${artThumb(p)}</div>
         <div class="cart-line-text"><div class="cart-line-name">${p.name}</div><div class="cart-line-sub">${p.sub}</div></div>
         <div class="cart-line-price num">${money(p.price)}</div>
         <button class="btn-lg primary" style="width:auto; min-height:44px; padding-inline:16px" data-pack="${p.id}">اشترِ</button>
-      </div>`).join("") + `
-      <p class="hint">الباقات دي بتحتاج حسابك يكون مربوط بتيليجرام — لو لسه ما ربطتش، هنوديك لخطوة الربط الأول.</p>`,
+      </div>`).join("")}
+      <p class="hint">باقات تيليجرام بتحتاج حسابك يكون مربوط بتيليجرام — لو لسه ما ربطتش، هنوديك لخطوة الربط الأول.</p>`,
   });
+  $$("[data-pkgwiz]").forEach(b => b.addEventListener("click", () => {
+    const pkg = PACKAGES.find(x => x.id === b.dataset.pkgwiz);
+    if (pkg) openPackageWizard(pkg);
+  }));
   $$("[data-pack]").forEach(b => b.addEventListener("click", () => {
     if (requireAuth()) return;
     const p = PRODUCTS.find(x => x.id === +b.dataset.pack);
@@ -3784,12 +4114,14 @@ const API_ENDPOINTS = [
   ["POST", "/api/store/orders/:id/cancel", "إلغاء طلب قيد التنفيذ"],
   ["GET", "/api/store/services", "خدمات السوشيال ميديا وأسعارها"],
 ];
+let apiKeyOff = false;
+const API_DEMO_KEY = "panda_live_demo_9f27c1";
 function renderApi(tab = "dash"){
   const keyMasked = "panda_••••••••••••••••••••4f2a";
   let body = "";
   if (tab === "dash") body = `
     <div class="pending-card">
-      <div class="pc-head"><span class="pc-title">حالة الاتصال</span><span class="status-pill">متصل — كل الأنظمة شغالة</span></div>
+      <div class="pc-head"><span class="pc-title">حالة الاتصال</span><span class="status-pill">${apiKeyOff ? "المفتاح معطّل" : "متصل — كل الأنظمة شغالة"}</span></div>
       <div class="meta-rows">
         <div class="meta-row"><span class="meta-k">الرابط الأساسي</span><span class="meta-v num" dir="ltr">https://api.pandastore.app/reseller-api/v1</span></div>
         <div class="meta-row"><span class="meta-k">رصيد الـ API</span><span class="meta-v num">${money(BALANCE)}</span></div>
@@ -3801,13 +4133,20 @@ function renderApi(tab = "dash"){
       <div class="pc-head"><span class="pc-title">ابدأ بسرعة</span></div>
       <div class="code-tabs">${["cURL","Python","JavaScript"].map((x,i)=>`<button class="${i===0 ? "on":""}" data-qs="${x}">${x}</button>`).join("")}</div>
       <div class="code-block" id="qsBlock"></div>
+      <div class="btn-row2" style="margin-top:10px">
+        <button class="btn-lg muted" id="qsCopy">${svgWrap(P.copy)} نسخ الكود</button>
+        <button class="btn-lg muted" id="qsKey">استخدم مفتاحي</button>
+      </div>
+      <span class="hint">الأمثلة بتستخدم مفتاحًا تجريبيًا — فعّل «استخدم مفتاحي» عشان يتبدل بمفتاحك اللي اتولد من تبويب المفاتيح. والمفتاح الكامل بيظهر مرة واحدة بس عند إنشائه.</span>
     </div>`;
   else if (tab === "keys") body = `
     <div class="menu-list" style="padding:14px">
       <div class="field">
         <label>مفتاح الـ API الحالي</label>
-        <div class="api-key-box"><span class="k-txt">${keyMasked}</span><button class="copy-btn" id="apiCopy">${svgWrap(P.copy)} نسخ</button></div>
-        <span class="hint">المفتاح بيظهر كامل مرة واحدة بس عند إنشائه — النسخ هنا بيديك المفتاح التجريبي للعرض.</span>
+        <div class="api-key-box" ${apiKeyOff ? 'style="opacity:.5"' : ""}><span class="k-txt">${keyMasked}</span><button class="copy-btn" id="apiCopy" ${apiKeyOff ? "disabled" : ""}>${svgWrap(P.copy)} نسخ</button></div>
+        ${apiKeyOff
+          ? `<span class="warn-line">المفتاح معطّل دلوقتي — أي طلب بيه هيترفض لحد ما تفعّله من الزر اللي تحت.</span>`
+          : `<span class="hint">المفتاح بيظهر كامل مرة واحدة بس عند إنشائه — النسخ هنا بيديك المفتاح التجريبي للعرض.</span>`}
       </div>
       <div class="field"><label>نطاقات المفتاح (Scopes)</label>
         <div class="scope-grid">${[["قراءة المنتجات والأسعار", true],["إنشاء الطلبات", true],["قراءة حالة الطلبات", true],["إدارة الويبهوك", false]].map(([n, on]) => `
@@ -3819,6 +4158,7 @@ function renderApi(tab = "dash"){
       <button class="btn-lg muted" id="apiNewKey">مفتاح جديد</button>
       <button class="btn-lg muted" id="apiRegen">إعادة توليد المفتاح</button>
     </div>
+    <button class="btn-lg ${apiKeyOff ? "success" : "muted"}" id="apiKeyToggle" style="margin-top:10px">${apiKeyOff ? "تفعيل المفتاح" : "تعطيل المفتاح"}</button>
     <div id="apiOnce"></div>`;
   else if (tab === "services") body = `
     <div class="pending-card">
@@ -3873,17 +4213,35 @@ function renderApi(tab = "dash"){
     "Python": `import requests\nr = requests.get("https://api.pandastore.app/reseller-api/v1/products",\n  headers={"Authorization": "Bearer panda_your_key"})\nprint(r.json())`,
     "JavaScript": `const r = await fetch("https://api.pandastore.app/reseller-api/v1/products", {\n  headers: { Authorization: "Bearer panda_your_key" }\n});\nconsole.log(await r.json());`,
   };
-  const drawQs = name => { const el = $("#qsBlock"); if (el) el.textContent = QS[name]; };
+  let qsTab = "cURL", qsUseKey = false;
+  const drawQs = name => {
+    qsTab = name;
+    const el = $("#qsBlock"); if (!el) return;
+    el.textContent = qsUseKey ? QS[name].split("panda_your_key").join(API_DEMO_KEY) : QS[name];
+  };
   if (tab === "dash"){
     drawQs("cURL");
     $$("[data-qs]").forEach(b => b.addEventListener("click", () => { $$("[data-qs]").forEach(x => x.classList.toggle("on", x === b)); drawQs(b.dataset.qs); }));
-    $("#apiConnTest").addEventListener("click", e => { const b = e.currentTarget; b.innerHTML = `<span class="spinner"></span> بنختبر…`; setTimeout(() => { b.textContent = "الاتصال سليم — زمن الاستجابة 84ms"; }, 800); });
+    $("#qsCopy").addEventListener("click", () => copyText($("#qsBlock").textContent, "اتنسخ كود البداية السريعة"));
+    $("#qsKey").addEventListener("click", e => {
+      qsUseKey = !qsUseKey;
+      e.currentTarget.textContent = qsUseKey ? "رجوع للمفتاح التجريبي" : "استخدم مفتاحي";
+      drawQs(qsTab);
+      toast(qsUseKey ? "الأمثلة بقت بمفتاحك" : "الأمثلة رجعت للمفتاح التجريبي");
+    });
+    $("#apiConnTest").addEventListener("click", e => { const b = e.currentTarget; b.innerHTML = `<span class="spinner"></span> بنختبر…`; setTimeout(() => { b.textContent = apiKeyOff ? "الاتصال موجود — بس المفتاح معطّل" : "الاتصال سليم — زمن الاستجابة 84ms"; }, 800); });
   }
   if (tab === "keys"){
-    $("#apiCopy").addEventListener("click", () => copyText("panda_demo_key_not_real", "اتنسخ المفتاح"));
-    const once = msg => { $("#apiOnce").innerHTML = `<div class="pending-card"><div class="pc-head"><span class="pc-title">${msg}</span></div><div class="api-key-box"><span class="k-txt num" dir="ltr">panda_live_demo_9f27c1</span><button class="copy-btn" id="apiOnceCopy">${svgWrap(P.copy)} نسخ</button></div><span class="warn-line">المفتاح ده بيظهر كامل مرة واحدة بس — انسخه واحفظه في مكان آمن دلوقتي.</span></div>`; $("#apiOnceCopy").addEventListener("click", () => copyText("panda_live_demo_9f27c1", "اتنسخ المفتاح الجديد")); };
-    $("#apiNewKey").addEventListener("click", () => once("اتعمل مفتاح جديد"));
-    $("#apiRegen").addEventListener("click", () => { once("اتولد مفتاح جديد — القديم وقف فورًا"); toast("المفتاح القديم وقف فورًا"); });
+    const copyBtn = $("#apiCopy");
+    if (copyBtn && !apiKeyOff) copyBtn.addEventListener("click", () => copyText("panda_demo_key_not_real", "اتنسخ المفتاح"));
+    $("#apiKeyToggle").addEventListener("click", () => {
+      apiKeyOff = !apiKeyOff;
+      renderApi("keys");
+      toast(apiKeyOff ? "اتعطّل المفتاح — الطلبات بيه هتترفض" : "اتفعّل المفتاح من جديد");
+    });
+    const once = msg => { $("#apiOnce").innerHTML = `<div class="pending-card"><div class="pc-head"><span class="pc-title">${msg}</span></div><div class="api-key-box"><span class="k-txt num" dir="ltr">${API_DEMO_KEY}</span><button class="copy-btn" id="apiOnceCopy">${svgWrap(P.copy)} نسخ</button></div><span class="warn-line">المفتاح ده بيظهر كامل مرة واحدة بس — انسخه واحفظه في مكان آمن دلوقتي.</span></div>`; $("#apiOnceCopy").addEventListener("click", () => copyText(API_DEMO_KEY, "اتنسخ المفتاح الجديد")); };
+    $("#apiNewKey").addEventListener("click", () => { if (apiKeyOff){ apiKeyOff = false; renderApi("keys"); } once("اتعمل مفتاح جديد"); });
+    $("#apiRegen").addEventListener("click", () => { if (apiKeyOff){ apiKeyOff = false; renderApi("keys"); } once("اتولد مفتاح جديد — القديم وقف فورًا"); toast("المفتاح القديم وقف فورًا"); });
   }
   if (tab === "services"){
     $("#apiLoadCat").addEventListener("click", e => {
@@ -3904,8 +4262,24 @@ function renderApi(tab = "dash"){
           <div class="meta-row"><span class="meta-k">المصدر</span><span class="meta-v">Reseller API</span></div>
         </div>
         <div class="code-block">GET /reseller-api/v1/orders/${o.ref}\n→ 200 OK · status: "${o.statusKey}"</div>`,
-        footerHTML: `<button class="btn-lg primary" id="apiOrdClose">تمام</button>` });
+        footerHTML: `
+          ${(o.statusKey === "completed" || o.statusKey === "delivered") ? `<div class="btn-row2"><button class="btn-lg muted" id="apiOrdResend">إعادة إرسال التسليم</button><button class="btn-lg muted" id="apiOrdRefill">إعادة تعبئة</button></div>` : ""}
+          ${(o.statusKey === "processing" || o.statusKey === "pending") ? `<button class="btn-lg muted" id="apiOrdCancel" style="color:var(--destructive)">إلغاء الطلب</button>` : ""}
+          <button class="btn-lg primary" id="apiOrdClose">تمام</button>` });
       $("#apiOrdClose").addEventListener("click", () => closeSheet());
+      const rs = $("#apiOrdResend");
+      if (rs) rs.addEventListener("click", () => toast("اتبعتت بيانات التسليم من جديد على حسابك"));
+      const rf = $("#apiOrdRefill");
+      if (rf) rf.addEventListener("click", e => {
+        const b = e.currentTarget; b.disabled = true; b.innerHTML = `<span class="spinner"></span> بنطلب…`;
+        setTimeout(() => { b.disabled = false; b.textContent = "إعادة تعبئة"; toast("اتفتح طلب إعادة تعبئة — هيتنفذ لو الخدمة لسه متاحة"); }, 800);
+      });
+      const cn = $("#apiOrdCancel");
+      if (cn) cn.addEventListener("click", () => {
+        o.statusKey = "cancelled"; o.status = "ملغي"; o.cls = "st-prog";
+        renderOrders(); renderApi("orders"); closeSheet();
+        toast("اتلغى الطلب — والمبلغ هيرجع لرصيد الـ API بتاعك");
+      });
     }));
   }
   if (tab === "webhooks"){
