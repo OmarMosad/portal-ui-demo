@@ -207,21 +207,17 @@ h1,h2,h3,p{ margin:0; }
 .cat-tab.is-active .cat-tile{ background:color-mix(in srgb, var(--primary) 18%, var(--secondary)); color:var(--primary); }
 
 /* ---------- sticky toolbar (§1.5) ---------- */
-/* Owner (scrolled-grid screenshot): «المفروض مفيش اى ظل هنا» — the toolbar
-   zone must NOT read as an opaque black band with a shadow. It is floating
-   GLASS only: a translucent tint + backdrop blur, fading softly at the
-   bottom, no box-shadow and no opaque slab — product cards visibly slide
-   UNDERNEATH it, as in the reference. */
+/* Owner (desktop screenshots, final ruling): «مش عاوزه شفاف اصلا — انا عاوز
+   مفيش اى خلفيه لان المنتجات بتعدى من تحته» — the toolbar CONTAINER carries
+   NO background at all: no tint gradient, no backdrop-filter slab, no
+   shadow, no top edge. As in the reference, the search pill, chips and icon
+   buttons float directly over the passing cards — each control keeps only
+   its OWN pill background, and everywhere else the products show through
+   untouched. (The earlier translucent-glass slab still read as a black band
+   across the zone; it is removed entirely, not merely lightened.) */
 .toolbar{
   position:sticky; top:0; z-index:10; padding-block:8px; margin-top:6px;
-  box-shadow:none;
-  background:linear-gradient(180deg,
-    color-mix(in srgb, var(--background) 68%, transparent) 0%,
-    color-mix(in srgb, var(--background) 52%, transparent) 55%,
-    color-mix(in srgb, var(--background) 22%, transparent) 82%,
-    transparent 100%);
-  backdrop-filter:blur(14px) saturate(140%);
-  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  background:none; box-shadow:none;
 }
 .search-row{ position:relative; z-index:11; display:flex; align-items:center; gap:8px; }
 .search-field{
@@ -255,17 +251,22 @@ h1,h2,h3,p{ margin:0; }
   overflow-x:auto; overscroll-x-contain; padding-top:9px; padding-bottom:2px; padding-inline-end:34px; max-width:100%;
   scroll-padding-inline-end:34px;
 }
-/* Soft end fade for horizontal chip rows (owner catch, 2nd time): the fade is
-   an overlay on the NON-scrolling wrapper — a mask on the scroller itself
-   mis-anchors in RTL and hard-sliced the last chip. The gradient is solid at
-   the scroll-end edge and melts into the page background. */
-.fade-row{ position:relative; margin-top:10px; }
-.fade-row::after{
-  content:""; position:absolute; top:0; bottom:0; inset-inline-end:0; width:46px; z-index:12;
-  pointer-events:none;
-  background:linear-gradient(to right, var(--background) 18%, transparent);
+/* Soft end fade for the chip row (owner catch, 2nd time — soft, never a
+   sliced chip): the fade is a MASK on the NON-scrolling wrapper (a mask on
+   the scroller itself mis-anchors in RTL). The chips' own opacity melts at
+   the scroll-end and nothing is painted over the zone — so with the toolbar
+   container background gone (owner's final ruling above), the cards passing
+   underneath show through the faded fringe untouched. The previous ::after
+   overlay painted solid page background across this strip and is removed. */
+.fade-row{
+  position:relative; margin-top:10px;
+  -webkit-mask-image:linear-gradient(to right, transparent 0, #000 46px);
+  mask-image:linear-gradient(to right, transparent 0, #000 46px);
 }
-:root[dir="ltr"] .fade-row::after{ background:linear-gradient(to left, var(--background) 18%, transparent); }
+:root[dir="ltr"] .fade-row{
+  -webkit-mask-image:linear-gradient(to left, transparent 0, #000 46px);
+  mask-image:linear-gradient(to left, transparent 0, #000 46px);
+}
 .search-row{ max-width:100%; }
 .tool-btn{
   height:34px; min-width:50px; padding:2px 12px; border:none; cursor:pointer; flex:0 0 auto;
