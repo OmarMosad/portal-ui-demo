@@ -538,7 +538,7 @@ h1,h2,h3,p{ margin:0; }
   scrollbar-width:none;
 }
 .sheet-panel::-webkit-scrollbar{ display:none; }
-:root[data-theme="light"] .sheet-panel{ box-shadow:0 -18px 55px rgba(15,23,42,.16); }
+:root[data-theme="light"] .sheet-panel:not(.sheet-card){ box-shadow:0 -18px 55px rgba(15,23,42,.16); }
 /* popup-type content (promos, confirmations, product preview): the
    REFERENCE floating card — values copied VERBATIM from the reference
    bundle's modal shell (app.js shell component + style.css), no
@@ -554,12 +554,23 @@ h1,h2,h3,p{ margin:0; }
    the #212020 surface over the blur(16px) + rgba(0,0,0,.30) backdrop.
    Inner panel: flex column, gap 20px, padding 16px top / 16px sides /
    calc(safe-bottom + 16px) bottom. Max-height uses the reference
-   with-top-slot formula calc(100vh - (var(--tg-safe-top) + 104px))
-   (the detached glass X rides the shell's top slot, -56px in the
-   reference). Enter/exit (spec §7.2 centered variant): opacity 0→1,
-   scale .95→1, y 20→0 over .3s standard. */
-.sheet-panel.card{
-  width:calc(100% - 16px); margin-bottom:8px;
+   with-top-slot formula calc(100vh - (var(--tg-safe-top) + 104px)).
+   Enter/exit (spec §7.2 centered variant): opacity 0→1,
+   scale .95→1, y 20→0 over .3s standard.
+   CLASS-NAME FIX (owner: «فى خلفيتين ورا بعض» + «مش فى النص» + «واخد
+   الشاشه كلها»): the variant class is `sheet-card`, NEVER `card` —
+   `card` is the product-card component class, and when it landed on the
+   sheet shell it painted a second ghost surface on the wrap
+   (background + padding), stretched the wrap and panel to height:100%
+   (full-screen card) and broke the centring (wrap became a column flex).
+   The wrap now carries NO variant class and paints nothing: exactly ONE
+   surface renders — this panel.
+   FORM (owner's phone reference, Portal gift modal): one inset sheet,
+   rounded on ALL corners, drag handle visible on top, close button
+   inside the card; drag-to-dismiss follows the finger 1:1 and the card
+   slides down to dismiss (see openSheet/closeSheet). */
+.sheet-panel.sheet-card{
+  width:calc(100% - 16px); margin-bottom:8px; margin-inline:auto;
   background:var(--sheet-card-bg);
   border-radius:32px; border:0.5px solid var(--sheet-card-border);
   max-height:calc(100vh - (var(--tg-safe-top) + 104px));
@@ -569,14 +580,11 @@ h1,h2,h3,p{ margin:0; }
   box-shadow:none;
 }
 @supports (corner-shape: squircle){
-  .sheet-panel.card{ corner-shape:squircle; border-radius:70px; }
+  .sheet-panel.sheet-card{ corner-shape:squircle; border-radius:70px; }
 }
-.sheet-panel.card.open{ transform:none; opacity:1; }
-.sheet-panel.card .sheet-handle-zone{ display:none; }
-.sheet-panel.card .sheet-head{ padding-top:0; }
-.sheet-panel.card .sheet-close{
-  top:-54px; inset-inline-end:2px; width:42px; height:42px;
-}
+.sheet-panel.sheet-card.open{ transform:none; opacity:1; }
+.sheet-panel.sheet-card .sheet-handle-zone{ padding-top:0; }
+.sheet-panel.sheet-card .sheet-head{ padding-top:0; }
 .sheet-panel.open{ transform:translateY(0); }
 .sheet-panel.closing{ transition:transform .3s var(--ease-standard); }
 .sheet-panel.dragging{ transition:none; }
@@ -2247,8 +2255,11 @@ function openSheet({ title, sub="", bodyHTML, footerHTML="", variant="" }){
   const openPanel = $(".sheet-panel.open", $("#sheetRoot"));
   if (openPanel){
     sheetGen++;
-    openPanel.classList.toggle("card", variant === "card");
-    $(".sheet-wrap", $("#sheetRoot")).classList.toggle("card", variant === "card");
+    /* the variant class is `sheet-card` — never `card` (that class is the
+       product-card component; on the shell it painted a ghost surface on
+       the wrap and stretched the card full-screen). The wrap gets NO
+       variant class: it paints nothing, the panel is the only surface. */
+    openPanel.classList.toggle("sheet-card", variant === "card");
     $(".sheet-head", openPanel).innerHTML = `<h3 class="sheet-title">${title}</h3>${sub ? `<p class="sheet-sub">${sub}</p>` : ""}`;
     $(".sheet-body", openPanel).innerHTML = bodyHTML;
     let foot = $(".sheet-footer", openPanel);
@@ -2263,8 +2274,8 @@ function openSheet({ title, sub="", bodyHTML, footerHTML="", variant="" }){
   const root = $("#sheetRoot");
   root.innerHTML = `
     <div class="sheet-overlay"></div>
-    <div class="sheet-wrap ${variant}">
-      <div class="sheet-panel ${variant}" role="dialog" aria-modal="true">
+    <div class="sheet-wrap">
+      <div class="sheet-panel ${variant === "card" ? "sheet-card" : ""}" role="dialog" aria-modal="true">
         <div class="sheet-handle-zone" id="sheetHandle"><div class="sheet-handle"></div></div>
         <button class="sheet-close" id="sheetClose" aria-label="إغلاق">${IC.x}</button>
         <div class="sheet-head">
@@ -2301,8 +2312,14 @@ function openSheet({ title, sub="", bodyHTML, footerHTML="", variant="" }){
   });
   const endDrag = () => {
     if (!dragging) return; dragging = false;
-    panel.classList.remove("dragging"); panel.style.transform = "";
-    if (dy > 90) closeSheet();
+    panel.classList.remove("dragging");
+    /* past the threshold: hand over to closeSheet WITHOUT clearing the
+       inline transform first, so the dismiss animation continues from
+       the dragged position (slides down smoothly, no snap-back jump).
+       Below it: clear the inline transform and the panel's own
+       transition springs it back to the open pose. */
+    if (dy > 90){ closeSheet(); return; }
+    panel.style.transform = "";
   };
   zone.addEventListener("pointerup", endDrag);
   zone.addEventListener("pointercancel", endDrag);
@@ -2315,7 +2332,7 @@ function closeSheet(immediate=false){
   if (immediate){ sheetCleanup && sheetCleanup(); return; }
   overlay.classList.remove("open");
   panel.classList.add("closing"); panel.classList.remove("open");
-  if (panel.classList.contains("card")){ panel.style.transform = "translateY(24px) scale(.96)"; panel.style.opacity = "0"; }
+  if (panel.classList.contains("sheet-card")){ panel.style.transform = "translateY(calc(100% + 16px))"; panel.style.opacity = "0"; }
   else panel.style.transform = "translateY(105%)";
   const gen = sheetGen;
   setTimeout(()=> { if (gen === sheetGen && sheetCleanup) sheetCleanup(); }, 320);
