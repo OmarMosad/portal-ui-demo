@@ -207,13 +207,21 @@ h1,h2,h3,p{ margin:0; }
 .cat-tab.is-active .cat-tile{ background:color-mix(in srgb, var(--primary) 18%, var(--secondary)); color:var(--primary); }
 
 /* ---------- sticky toolbar (§1.5) ---------- */
+/* Owner (scrolled-grid screenshot): «المفروض مفيش اى ظل هنا» — the toolbar
+   zone must NOT read as an opaque black band with a shadow. It is floating
+   GLASS only: a translucent tint + backdrop blur, fading softly at the
+   bottom, no box-shadow and no opaque slab — product cards visibly slide
+   UNDERNEATH it, as in the reference. */
 .toolbar{
   position:sticky; top:0; z-index:10; padding-block:8px; margin-top:6px;
+  box-shadow:none;
   background:linear-gradient(180deg,
-    var(--background) 0%, var(--background) 60%,
-    color-mix(in srgb, var(--background) 80%, transparent) 70%,
-    color-mix(in srgb, var(--background) 30%, transparent) 90%,
+    color-mix(in srgb, var(--background) 68%, transparent) 0%,
+    color-mix(in srgb, var(--background) 52%, transparent) 55%,
+    color-mix(in srgb, var(--background) 22%, transparent) 82%,
     transparent 100%);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
 }
 .search-row{ position:relative; z-index:11; display:flex; align-items:center; gap:8px; }
 .search-field{
@@ -237,9 +245,14 @@ h1,h2,h3,p{ margin:0; }
 }
 .has-badge{ position:relative; }
 
+/* padding-top is the filter badge's headroom: the count badge is 17px tall
+   and translated −25% upward (~4.3px above the button), and this scroller
+   clips at its own padding box — with no top padding the number was eaten
+   from above (owner: «الفلتر الرقم من فوق متاكل»). The end fade lives on the
+   non-scrolling .fade-row wrapper, so it is unaffected. */
 .filter-row{
   position:relative; z-index:11; display:flex; align-items:center; gap:8px;
-  overflow-x:auto; overscroll-x-contain; padding-bottom:2px; padding-inline-end:34px; max-width:100%;
+  overflow-x:auto; overscroll-x-contain; padding-top:9px; padding-bottom:2px; padding-inline-end:34px; max-width:100%;
   scroll-padding-inline-end:34px;
 }
 /* Soft end fade for horizontal chip rows (owner catch, 2nd time): the fade is
@@ -1089,11 +1102,15 @@ h1,h2,h3,p{ margin:0; }
   width:56%; height:56%; object-fit:contain; position:relative; z-index:1;
   filter:drop-shadow(0 10px 20px rgba(0,0,0,.30));
 }
-.card-art .p-photo{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-/* image products (owner refinement): the image fills the whole art area
-   edge-to-edge and what sits behind it is TRANSPARENT — no backdrop colour,
-   no dot pattern, no frame. Backdrop + emoji is for image-less products only. */
+.card-art .p-photo{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+/* image products (owner, final): the WHOLE image shows inside the art area —
+   contain-fitted at its natural proportions, never cropped, and the art box
+   does NOT round-clip it (overflow visible, no radius on the photo box), so
+   the pack's own edges and corners are never eaten. What sits behind it is
+   TRANSPARENT — no backdrop colour, no dot pattern, no frame.
+   Backdrop + emoji is for image-less products only. */
 .card-art.has-photo, .sheet-art.has-photo{ background:transparent !important; }
+.card-art.has-photo{ overflow:visible; border-radius:0; }
 .card-art.has-photo::after, .sheet-art.has-photo::after{ display:none; }
 .card.is-out .card-art .p-emoji, .card.is-out .card-art .p-photo{ filter:grayscale(1) brightness(.72); }
 .card.is-out .card-art{ filter:saturate(.35) brightness(.85); }
