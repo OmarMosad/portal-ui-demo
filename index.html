@@ -502,8 +502,30 @@ h1,h2,h3,p{ margin:0; }
   display:flex; flex-direction:column; gap:20px; box-sizing:border-box;
   padding:0 16px calc(var(--safe-bottom) + 20px);
   border-radius:24px 24px 0 0; background:var(--sheet-bg); position:relative;
+  /* defined edges (owner catch): a real border line + a drop shadow so the
+     sheet never melts into the backdrop in either theme */
+  border:1px solid var(--border); border-bottom:none;
+  box-shadow:0 -18px 55px rgba(0,0,0,.45);
   transform:translateY(105%); transition:transform .5s var(--ease-sheet);
-  scrollbar-width:thin;
+  scrollbar-width:none;
+}
+.sheet-panel::-webkit-scrollbar{ display:none; }
+:root[data-theme="light"] .sheet-panel{ box-shadow:0 -18px 55px rgba(15,23,42,.16); }
+/* popup-type content (announcements): the reference's centered floating card —
+   inset from all edges, full rounded corners, detached glass X above it */
+.sheet-wrap.card{ top:0; align-items:center; padding:22px; box-sizing:border-box; }
+.sheet-panel.card{
+  border-radius:28px; border-bottom:1px solid var(--border);
+  max-height:calc(100vh - 140px); padding-bottom:22px;
+  transform:translateY(18px) scale(.97); opacity:0;
+  transition:transform .45s var(--ease-sheet), opacity .3s var(--ease-standard);
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+:root[data-theme="light"] .sheet-panel.card{ box-shadow:0 24px 60px rgba(15,23,42,.22); }
+.sheet-panel.card.open{ transform:none; opacity:1; }
+.sheet-panel.card .sheet-handle-zone{ display:none; }
+.sheet-panel.card .sheet-close{
+  top:-54px; inset-inline-end:2px; width:42px; height:42px;
 }
 .sheet-panel.open{ transform:translateY(0); }
 .sheet-panel.closing{ transition:transform .3s var(--ease-standard); }
@@ -2073,14 +2095,14 @@ function toggleCart(id){
    Sheet system (§7) — one shell for every sheet
    ============================================================ */
 let sheetCleanup = null, sheetGen = 0;
-function openSheet({ title, sub="", bodyHTML, footerHTML="" }){
+function openSheet({ title, sub="", bodyHTML, footerHTML="", variant="" }){
   closeSheet(true);
   sheetGen++;
   const root = $("#sheetRoot");
   root.innerHTML = `
     <div class="sheet-overlay"></div>
-    <div class="sheet-wrap">
-      <div class="sheet-panel" role="dialog" aria-modal="true">
+    <div class="sheet-wrap ${variant}">
+      <div class="sheet-panel ${variant}" role="dialog" aria-modal="true">
         <div class="sheet-handle-zone" id="sheetHandle"><div class="sheet-handle"></div></div>
         <button class="sheet-close" id="sheetClose" aria-label="إغلاق">${IC.x}</button>
         <div class="sheet-head">
@@ -2096,6 +2118,7 @@ function openSheet({ title, sub="", bodyHTML, footerHTML="" }){
      compensate with body padding so the page never shifts sideways. */
   const cwBefore = document.documentElement.clientWidth;
   document.body.style.overflow = "hidden";
+  document.documentElement.style.overflow = "hidden";
   const cwAfter = document.documentElement.clientWidth;
   if (cwAfter > cwBefore) document.body.style.paddingInlineEnd = (cwAfter - cwBefore) + "px";
   const overlay = $(".sheet-overlay", root), panel = $(".sheet-panel", root);
@@ -2121,7 +2144,7 @@ function openSheet({ title, sub="", bodyHTML, footerHTML="" }){
   };
   zone.addEventListener("pointerup", endDrag);
   zone.addEventListener("pointercancel", endDrag);
-  sheetCleanup = () => { root.innerHTML = ""; document.body.style.overflow = ""; document.body.style.paddingInlineEnd = ""; };
+  sheetCleanup = () => { root.innerHTML = ""; document.body.style.overflow = ""; document.documentElement.style.overflow = ""; document.body.style.paddingInlineEnd = ""; };
 }
 function closeSheet(immediate=false){
   const root = $("#sheetRoot");
@@ -2130,7 +2153,8 @@ function closeSheet(immediate=false){
   if (immediate){ sheetCleanup && sheetCleanup(); return; }
   overlay.classList.remove("open");
   panel.classList.add("closing"); panel.classList.remove("open");
-  panel.style.transform = "translateY(105%)";
+  if (panel.classList.contains("card")){ panel.style.transform = "translateY(24px) scale(.96)"; panel.style.opacity = "0"; }
+  else panel.style.transform = "translateY(105%)";
   const gen = sheetGen;
   setTimeout(()=> { if (gen === sheetGen && sheetCleanup) sheetCleanup(); }, 320);
 }
@@ -2427,6 +2451,7 @@ function openCartSheet(){
           <p style="color:var(--muted-foreground); font-weight:600">بيانات التسليم وصلت حسابك — هتلاقيها في طلباتك وفي «الأكواد وسجل المشتريات»</p>
         </div>`,
         footerHTML: `<button class="btn-lg primary" id="okOrders">شوف طلباتي</button>`,
+        variant: "card",
       });
       $("#okOrders").addEventListener("click", () => { closeSheet(); switchTab(1); });
     }, 900);
@@ -3043,6 +3068,7 @@ function openPackageWizard(pkg){
           title: "اتنفذ طلب الباقة",
           bodyHTML: `<div class="success-hero"><span class="success-ring">${IC.check}</span><h3 style="font-size:20px; font-weight:800">مبروك! باقتك بقت قيد التنفيذ</h3><p style="color:var(--muted-foreground); font-weight:600">البيانات اللي دخلتها وصلت لفريق التنفيذ — الدعوات والتفعيلات هتتم على بياناتك، وتقدر تتابع الحالة من طلباتك.</p></div>`,
           footerHTML: `<button class="btn-lg primary" id="pkgOrders">شوف طلباتي</button>`,
+          variant: "card",
         });
         $("#pkgOrders").addEventListener("click", () => { closeSheet(); switchTab(1); });
       }, 900);
@@ -3678,6 +3704,7 @@ function openCheckoutSheet(){
             <p style="color:var(--muted-foreground); font-weight:600">بيانات التسليم وصلت حسابك — هتلاقيها في طلباتك وفي «الأكواد وسجل المشتريات»</p>
           </div>`,
           footerHTML: `<button class="btn-lg primary" id="okOrders">شوف طلباتي</button>`,
+          variant: "card",
         });
         $("#okOrders").addEventListener("click", () => { closeSheet(); switchTab(1); });
       }, 900);
